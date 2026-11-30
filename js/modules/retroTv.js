@@ -35,20 +35,31 @@ export class RetroTv {
     this.initStars();
     this.initMatrix();
 
+    this.video = document.createElement('video');
+    this.video.muted = true;
+    this.video.loop = true;
+    this.video.playsInline = true;
+    this.video.preload = 'auto';
+
     this.channels = [
-      { name: 'NO SIGNAL',  draw: this.drawStatic.bind(this)  },
-      { name: 'COLOR BARS', draw: this.drawBars.bind(this)    },
-      { name: 'PLASMA',     draw: this.drawPlasma.bind(this)  },
-      { name: 'KALEIDO',    draw: this.drawKaleido.bind(this) },
-      { name: 'SPIRAL',     draw: this.drawSpiral.bind(this)  },
-      { name: 'WAVES',      draw: this.drawWaves.bind(this)   },
-      { name: 'SYNTHWAVE',  draw: this.drawSynth.bind(this)   },
-      { name: 'RGB GLITCH', draw: this.drawRGB.bind(this)     },
-      { name: 'CHECKER',    draw: this.drawChecker.bind(this) },
-      { name: 'HYPERSPACE', draw: this.drawStars.bind(this)   },
-      { name: 'LAVA LAMP',  draw: this.drawLava.bind(this)    },
-      { name: 'MATRIX',     draw: this.drawMatrix.bind(this)  }
+      { name: 'CAMPERVAN', src: 'assets/videos/campervan.mp4' },
+      { name: 'SPACE', src: 'assets/videos/space.mp4' },
+      { name: 'FOAM', src: 'assets/videos/foam.mp4' },
+      { name: 'SOCCER LEOPARD', src: 'assets/videos/soccer-leopard.mp4' },
+      { name: 'MIRROR MONKEY', src: 'assets/videos/mirror-monkey.mp4' },
+      { name: 'SANTA CLAUS', src: 'assets/videos/santa-claus.mp4' },
+      { name: 'SHARK', src: 'assets/videos/shark.mp4' },
+      { name: 'SHOPPING BULL', src: 'assets/videos/shopping-bull.mp4' },
+      { name: 'TOAST ROBOT', src: 'assets/videos/toast-robot.mp4' },
+      { name: 'WATER TRAIN', src: 'assets/videos/water-train.mp4' },
+      { name: 'MODELING CLAY', src: 'assets/videos/modeling-clay.mp4' }
     ];
+    if (this.dialEl && this.dialEl.parentElement) {
+      this.dialEl.parentElement.style.setProperty('--channel-step', `${360 / this.channels.length}deg`);
+    }
+    this.video.addEventListener('error', () => {
+      console.error(`No se pudo cargar el video del canal ${this.channels[this.current].name}.`, this.video.error);
+    });
 
     this.initDOMEvents();
     this.initObserver();
@@ -251,13 +262,42 @@ export class RetroTv {
     if (this.indEl) this.indEl.textContent = `CH ${n}`;
   }
 
+  loadCurrentVideo() {
+    const channel = this.channels[this.current];
+    if (this.video.getAttribute('src') !== channel.src) {
+      this.video.pause();
+      this.video.src = channel.src;
+      this.video.load();
+    }
+
+    if (!this.reduce) {
+      const playPromise = this.video.play();
+      if (playPromise) {
+        playPromise.catch(error => {
+          if (error.name !== 'AbortError') {
+            console.error(`No se pudo reproducir el video del canal ${channel.name}.`, error);
+          }
+        });
+      }
+    }
+  }
+
+  drawVideo(t) {
+    if (this.video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      this.ctx.drawImage(this.video, 0, 0, this.W, this.H);
+    } else {
+      this.drawStatic(t);
+    }
+  }
+
   changeChannel(dir = 1) {
     if (this.changing) return;
     this.changing = true;
     this.current = (this.current + dir + this.channels.length) % this.channels.length;
     this.updateOSD();
+    if (this.isTvVisible) this.loadCurrentVideo();
     if (this.retroTv) this.retroTv.classList.add('is-changing');
-    if (this.dialEl) this.dialEl.style.transform = `rotate(${this.current * 30}deg)`;
+    if (this.dialEl) this.dialEl.style.transform = `rotate(${this.current * 360 / this.channels.length}deg)`;
 
     setTimeout(() => {
       if (this.retroTv) this.retroTv.classList.remove('is-changing');
@@ -271,7 +311,7 @@ export class RetroTv {
     this.lastFrame = now;
     this.ctx.fillStyle = '#000'; this.ctx.fillRect(0, 0, this.W, this.H);
 
-    try { this.channels[this.current].draw(now / 1000); } catch (e) {}
+    this.drawVideo(now / 1000);
 
     if (!this.changing && !this.reduce && now - this.lastSwitch > this.channelDuration) {
       this.changeChannel(1);
@@ -285,9 +325,11 @@ export class RetroTv {
         if (entry.isIntersecting) {
           this.isTvVisible = true;
           this.lastFrame = performance.now();
+          this.loadCurrentVideo();
           requestAnimationFrame(this.loop.bind(this));
         } else {
           this.isTvVisible = false;
+          this.video.pause();
         }
       });
     }, { threshold: 0.1 });

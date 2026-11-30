@@ -8,7 +8,7 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 * **Dark & Light Mode:** Seamless theme toggling with `localStorage` persistence and smooth CSS transitions across all elements.
 * **Dynamic Hero Carousel:** An automatic text carousel with a dot selector that changes the hero titles with smooth fade transitions. It respects `prefers-reduced-motion`, pauses auto-advance on hover/focus, and pauses when the browser tab is hidden (`visibilitychange`).
 * **Scroll Reveals & Progressive Text:** Native `IntersectionObserver` reveals and a scroll-driven character-by-character highlight. Both respect `prefers-reduced-motion`.
-* **Interactive Retro TV:** A fully custom, procedurally generated HTML5 Canvas element encapsulated in a JavaScript class. It features 12 animated channels (static, plasma, matrix, synthwave, etc.) with an interactive dial and OSD (On-Screen Display). Rendering pauses when the TV is out of the viewport, auto channel changes are disabled and frame rate is reduced when reduced motion is preferred. Includes keyboard accessibility with descriptive ARIA labels.
+* **Interactive Retro TV:** An HTML5 Canvas TV with eleven looping video channels sourced from `assets/videos/`, an interactive dial and OSD (On-Screen Display). Rendering and video playback pause when the TV is out of the viewport; reduced-motion preferences disable automatic channel changes and video playback. Includes keyboard accessibility with descriptive ARIA labels.
 * **GSAP Service Card:** The Altrum-style services card uses GSAP for slide transitions, image/text reveals, dots and prev/next controls.
 * **Modular Architecture:** Core logic is split into distinct ES6 modules for themes, navigation, scroll animations, the TV canvas, services, and the hero carousel.
 * **Async Loader:** A multi-stage loading screen with 3D logo/text reveals and a typewriter effect. It is an ES6 Module (`export function initLoader`) imported by `main.js`, uses `async/await`, and skips the full animation when reduced motion is preferred.
@@ -35,11 +35,23 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 │       ├── reveal.js           # Reveal on scroll
 │       ├── progressiveText.js  # Scroll-driven character highlight
 │       ├── scrollAnimations.js # Orchestrates reveal + progressiveText
-│       ├── retroTv.js          # Canvas Retro TV class (keyboard accessible)
+│       ├── retroTv.js          # Video-channel Retro TV class (keyboard accessible)
 │       ├── services.js         # GSAP Altrum card logic
 │       └── heroCarousel.js     # Hero text carousel (reduced-motion + a11y + visibility pause)
 ├── assets/
 │   ├── dog.jpg           # Hero image
+│   ├── videos/
+│   │   ├── campervan.mp4       # Retro TV channel
+│   │   ├── foam.mp4             # Retro TV channel
+│   │   ├── mirror-monkey.mp4    # Retro TV channel
+│   │   ├── modeling-clay.mp4   # Retro TV channel
+│   │   ├── santa-claus.mp4      # Retro TV channel
+│   │   ├── shark.mp4            # Retro TV channel
+│   │   ├── shopping-bull.mp4    # Retro TV channel
+│   │   ├── soccer-leopard.mp4   # Retro TV channel
+│   │   ├── space.mp4            # Retro TV channel
+│   │   ├── toast-robot.mp4     # Retro TV channel
+│   │   └── water-train.mp4    # Retro TV channel
 │   ├── service-1.webp    # Service card image 1
 │   ├── service-2.webp    # Service card image 2
 │   ├── service-3.webp    # Service card image 3
@@ -66,7 +78,7 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 * **404 Page Isolation:** `404.html` only loads `base.css` + `404.css` + `theme.js`. It intentionally skips GSAP, the loader, and the retro TV so the error page renders instantly and stays self-contained.
 * **404 Base Path:** The current `404.html` uses absolute paths prefixed with `/ezequiel-management-v2/` for assets, CSS, JS and internal links. This is configured for a GitHub Pages project site deployed under that repository name. If the site is deployed at the domain root or under a different subpath, update all `/ezequiel-management-v2/...` occurrences in `404.html`.
 * **Scroll Animation Split:** `scrollAnimations.js` is an orchestrator that delegates to `reveal.js` (IntersectionObserver-based reveal) and `progressiveText.js` (scroll-driven character highlight). Each concern lives in its own module.
-* **Retro TV Performance:** The TV only renders while visible in the viewport. When reduced motion is preferred, it lowers the frame rate and disables auto channel changes. The browser also throttles `requestAnimationFrame` when the tab is hidden.
+* **Retro TV Performance:** The TV only renders and plays its selected video while visible in the viewport. When reduced motion is preferred, video playback and automatic channel changes are disabled. The browser also throttles `requestAnimationFrame` when the tab is hidden.
 * **Services Card:** The service slides are controlled by GSAP timelines and use image/text reveal masks. Prev/next buttons and dot controls update the current slide and edition label.
 
 ## Getting Started
