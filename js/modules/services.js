@@ -1,6 +1,6 @@
 export function initServices() {
   const altrumCard = document.querySelector('#altrumCard');
-  if (!altrumCard || typeof gsap === 'undefined') return;
+  if (!altrumCard) return;
 
   const imgSlides = altrumCard.querySelectorAll('.img-slide');
   const textSlides = altrumCard.querySelectorAll('.text-slide');
@@ -10,20 +10,32 @@ export function initServices() {
   const nextBtn = altrumCard.querySelector('#nextBtn');
 
   const totalSlides = imgSlides.length;
-  const editions = ["01 / ÁREA", "02 / ÁREA", "03 / ÁREA"];
+  if (!totalSlides || textSlides.length !== totalSlides) {
+    console.error('La tarjeta de servicios necesita la misma cantidad de diapositivas de imagen y texto.');
+    return;
+  }
+
+  const useAnimations = typeof gsap !== 'undefined'
+    && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const editions = Array.from(
+    { length: totalSlides },
+    (_, index) => `${String(index + 1).padStart(2, '0')} / ÁREA`
+  );
 
   let currentIndex = 0;
   let isAnimating = false;
 
-  imgSlides.forEach((slide, i) => {
-    gsap.set(slide, { opacity: i === 0 ? 1 : 0, zIndex: i === 0 ? 20 : 10 });
-    gsap.set(slide.querySelector('.reveal-item'), { y: i === 0 ? '0%' : '100%' });
-  });
+  if (useAnimations) {
+    imgSlides.forEach((slide, i) => {
+      gsap.set(slide, { opacity: i === 0 ? 1 : 0, zIndex: i === 0 ? 20 : 10 });
+      gsap.set(slide.querySelector('.reveal-item'), { y: i === 0 ? '0%' : '100%' });
+    });
 
-  textSlides.forEach((slide, i) => {
-    gsap.set(slide, { opacity: i === 0 ? 1 : 0, zIndex: i === 0 ? 20 : 10 });
-    gsap.set(slide.querySelector('.reveal-item'), { y: i === 0 ? '0%' : '100%' });
-  });
+    textSlides.forEach((slide, i) => {
+      gsap.set(slide, { opacity: i === 0 ? 1 : 0, zIndex: i === 0 ? 20 : 10 });
+      gsap.set(slide.querySelector('.reveal-item'), { y: i === 0 ? '0%' : '100%' });
+    });
+  }
 
   const updateUI = (activeIdx) => {
     if (editionLabel) editionLabel.textContent = editions[activeIdx];
@@ -33,14 +45,26 @@ export function initServices() {
 
     dotButtons.forEach((dot, idx) => {
       dot.classList.toggle('is-active', idx === activeIdx);
+      if (idx === activeIdx) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
     });
   };
 
   const goToSlide = (index) => {
     if (index === currentIndex || isAnimating || index < 0 || index >= totalSlides) return;
 
+    if (!useAnimations) {
+      currentIndex = index;
+      imgSlides.forEach((slide, idx) => slide.classList.toggle('is-active', idx === index));
+      textSlides.forEach((slide, idx) => slide.classList.toggle('is-active', idx === index));
+      updateUI(index);
+      return;
+    }
+
     isAnimating = true;
     updateUI(index);
+    imgSlides.forEach((slide, idx) => slide.classList.toggle('is-active', idx === index));
+    textSlides.forEach((slide, idx) => slide.classList.toggle('is-active', idx === index));
 
     const currentImg = imgSlides[currentIndex];
     const currentText = textSlides[currentIndex];

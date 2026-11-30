@@ -79,7 +79,7 @@ export function initHeroCarousel() {
 
   const resetInterval = () => {
     clearInterval(intervalId);
-    if (reduce) return;
+    if (reduce || document.hidden || selectorEl.matches(':hover') || selectorEl.contains(document.activeElement)) return;
     intervalId = setInterval(() => {
       const nextIndex = (currentIndex + 1) % titles.length;
       changeTitle(nextIndex);
@@ -90,7 +90,9 @@ export function initHeroCarousel() {
   selectorEl.addEventListener('mouseenter', () => clearInterval(intervalId));
   selectorEl.addEventListener('mouseleave', resetInterval);
   selectorEl.addEventListener('focusin', () => clearInterval(intervalId));
-  selectorEl.addEventListener('focusout', resetInterval);
+  selectorEl.addEventListener('focusout', (event) => {
+    if (!selectorEl.contains(event.relatedTarget)) resetInterval();
+  });
 
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) {

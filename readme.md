@@ -9,7 +9,7 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 * **Dynamic Hero Carousel:** An automatic text carousel with a dot selector that changes the hero titles with smooth fade transitions. It respects `prefers-reduced-motion`, pauses auto-advance on hover/focus, and pauses when the browser tab is hidden (`visibilitychange`).
 * **Scroll Reveals & Progressive Text:** Native `IntersectionObserver` reveals and a scroll-driven character-by-character highlight. Both respect `prefers-reduced-motion`.
 * **Interactive Retro TV:** An HTML5 Canvas TV with eleven looping video channels sourced from `assets/videos/`, an interactive dial and OSD (On-Screen Display). Rendering and video playback pause when the TV is out of the viewport; reduced-motion preferences disable automatic channel changes and video playback. Includes keyboard accessibility with descriptive ARIA labels.
-* **GSAP Service Card:** The Altrum-style services card uses GSAP for slide transitions, image/text reveals, dots and prev/next controls.
+* **GSAP Service Card:** The Altrum-style services card uses GSAP for slide transitions when available; it remains navigable without GSAP and uses instant transitions when reduced motion is preferred.
 * **Modular Architecture:** Core logic is split into distinct ES6 modules for themes, navigation, scroll animations, the TV canvas, services, and the hero carousel.
 * **Async Loader:** A multi-stage loading screen with 3D logo/text reveals and a typewriter effect. It is an ES6 Module (`export function initLoader`) imported by `main.js`, uses `async/await`, and skips the full animation when reduced motion is preferred.
 * **Custom 404 Page:** A dedicated error page that reuses the site's design tokens (fonts, theme toggle, coral accent), featuring a pulsing lightning-bolt logo with coral glow and staggered fade-in content. It only loads `base.css`, `404.css` and the theme module.
@@ -20,7 +20,7 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 
 ```text
 ├── index.html
-├── 404.html              # Custom error page (configured for /ezequiel-management-v2/)
+├── 404.html              # Custom error page (supports root and GitHub Pages project paths)
 ├── css/
 │   ├── base.css          # Tokens, reset, typography, utilities, reveal, theme transition
 │   ├── home.css          # Nav, hero, highlight, about, retro-tv, services, contact, footer
@@ -64,19 +64,18 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 * **HTML5 & CSS3** (Custom CSS Variables/Tokens, Grid, Flexbox)
 * **Vanilla JavaScript (ES6+ Modules)**
 * **GSAP** (via CDN for the services card transitions)
-* **ScrollTrigger** (loaded and refreshed after assets load; current scroll reveals are native IntersectionObserver/scroll listeners, not ScrollTrigger animations)
 * **HTML5 Canvas API** (for the interactive retro TV)
 
 ## Architecture & Performance Notes
 
-* **Initialization Strategy (`main.js`):** The application initialization is split into two phases. `initImmediateUI()` runs on `DOMContentLoaded` for immediate interactivity (menus, theme, canvas, loader). `initDeferredAssets()` runs on `window.load` to initialize services and refresh ScrollTrigger after all images have loaded.
+* **Initialization Strategy (`main.js`):** The application initialization is split into two phases. `initImmediateUI()` runs on `DOMContentLoaded` for immediate interactivity (menus, theme, canvas, loader). `initDeferredAssets()` runs on `window.load` to initialize the services card after its external GSAP dependency has loaded.
 * **CSS split:** `base.css` (shared tokens/reset/typography) is loaded on every page. `home.css` only on index, `404.css` only on 404. The 404 page also loads `404.css` and the shared theme module, but skips GSAP, the loader, and the retro TV.
 * **Responsive Hero Image:** The hero image uses `srcset` and `sizes` attributes to prepare for multiple image resolutions (e.g., WebP/AVIF variants), improving LCP on mobile devices.
-* **Reduced motion:** Loader, hero carousel, progressive text, reveal and 404 animations respect `prefers-reduced-motion`. The GSAP services card currently does not branch on reduced motion; if needed, add a reduced-motion guard in `services.js` to make slide changes instant.
+* **Reduced motion:** Loader, hero carousel, progressive text, reveal, the services card and 404 animations respect `prefers-reduced-motion`.
 * **Accessibility:** Carousel dots use `aria-current`, theme toggle updates its `aria-label`, retro TV canvas and dial are keyboard-focusable and include descriptive ARIA labels, and the loader is `aria-hidden`.
 * **Asynchronous Loader (ES6 Module):** `loader.js` uses Promises and `async/await` instead of nested `setTimeout` callbacks, and is imported directly into `main.js`, making the animation sequence easier to read and modify while keeping the global scope clean.
 * **404 Page Isolation:** `404.html` only loads `base.css` + `404.css` + `theme.js`. It intentionally skips GSAP, the loader, and the retro TV so the error page renders instantly and stays self-contained.
-* **404 Base Path:** The current `404.html` uses absolute paths prefixed with `/ezequiel-management-v2/` for assets, CSS, JS and internal links. This is configured for a GitHub Pages project site deployed under that repository name. If the site is deployed at the domain root or under a different subpath, update all `/ezequiel-management-v2/...` occurrences in `404.html`.
+* **404 Base Path:** `404.html` selects `/ezequiel-managment-v2/` when served from this GitHub Pages project path and `/` when served from a custom domain root. Asset and navigation links use this base automatically.
 * **Scroll Animation Split:** `scrollAnimations.js` is an orchestrator that delegates to `reveal.js` (IntersectionObserver-based reveal) and `progressiveText.js` (scroll-driven character highlight). Each concern lives in its own module.
 * **Retro TV Performance:** The TV only renders and plays its selected video while visible in the viewport. When reduced motion is preferred, video playback and automatic channel changes are disabled. The browser also throttles `requestAnimationFrame` when the tab is hidden.
 * **Services Card:** The service slides are controlled by GSAP timelines and use image/text reveal masks. Prev/next buttons and dot controls update the current slide and edition label.
@@ -103,10 +102,10 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 * **Hero Content:** The carousel phrases can be edited directly in the `titles` array inside `js/modules/heroCarousel.js`.
 * **Language Standard:** The website visible text is in Spanish, while the code structure, comments, and variables are in English.
 * **Images:** All local images are placed in the `assets/` folder. The service section uses locally optimized `.webp` images. It is recommended to generate `dog-400.webp`, `dog-800.webp`, and `dog-1200.webp` and update the `srcset` in `index.html` to fully leverage responsive image loading.
-* **404 Route & Base Path:** `404.html` currently links back to `/ezequiel-management-v2/` and loads its assets/scripts from `/ezequiel-management-v2/...`. If the site is deployed at the domain root, replace those paths with `/`. If it is deployed under another repository name, replace `ezequiel-management-v2` with the correct base path.
+* **404 Route & Base Path:** The 404 page chooses its base path from the current URL: the repository path `/ezequiel-managment-v2/` on GitHub Pages, or `/` on the custom domain.
 
 ## Deploying the 404
 
 Most static hosts (Netlify, Vercel, GitHub Pages, Cloudflare Pages) automatically serve a file named `404.html` from the project root for unmatched routes. No extra configuration is needed if the file is placed at the root of the published directory.
 
-For GitHub Pages project sites, make sure the hardcoded base path in `404.html` (`/ezequiel-management-v2/`) matches the repository name. For custom domains or root deployments, update those absolute paths to `/` or to the correct base path.
+The 404 page automatically handles this repository's GitHub Pages path and a custom-domain root.

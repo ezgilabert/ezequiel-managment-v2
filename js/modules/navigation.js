@@ -3,7 +3,8 @@ export function initNavigation() {
   const navBurger = document.getElementById('navBurger');
   const navContainer = document.getElementById('navContainer');
   const navOverlay = document.getElementById('navOverlay');
-  const navLogo = document.getElementById('navLogo'); // Nuevo: Seleccionamos el logo
+  const navLogo = document.getElementById('navLogo');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (nav) {
     const onScroll = () => nav.classList.toggle('is-stuck', window.scrollY > 16);
@@ -54,7 +55,7 @@ export function initNavigation() {
         
         window.scrollTo({
           top: 0,
-          behavior: 'smooth'
+          behavior: reduceMotion ? 'auto' : 'smooth'
         });
 
         closeDropdown();

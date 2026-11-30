@@ -4,13 +4,24 @@ export function initProgressiveText() {
 
   const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  const fullText = "Donde la magia y la suerte no existen, el método y la estrategia hacen lo imposible.";
-  const words = fullText.split(/\s+/);
+  const words = progressiveText.textContent.trim().split(/\s+/);
+  const textFragment = document.createDocumentFragment();
 
-  progressiveText.innerHTML = words.map(word => {
-    const chars = word.split('').map(char => `<span class="highlight-char">${char}</span>`).join('');
-    return `<span class="highlight-word">${chars}</span>`;
-  }).join(' ');
+  words.forEach((word, wordIndex) => {
+    if (wordIndex > 0) textFragment.append(' ');
+
+    const wordEl = document.createElement('span');
+    wordEl.className = 'highlight-word';
+    for (const char of word) {
+      const charEl = document.createElement('span');
+      charEl.className = 'highlight-char';
+      charEl.textContent = char;
+      wordEl.append(charEl);
+    }
+    textFragment.append(wordEl);
+  });
+
+  progressiveText.replaceChildren(textFragment);
 
   const chars = progressiveText.querySelectorAll('.highlight-char');
 

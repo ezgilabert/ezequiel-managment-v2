@@ -28,17 +28,8 @@ function initImmediateUI() {
   new RetroTv('tvCanvas');
 }
 
-/**
- * Initialize heavy assets and scroll animations after all media (images) has loaded.
- * GSAP/ScrollTrigger needs accurate element heights, which depends on loaded images.
- */
 function initDeferredAssets() {
   initServices();
-  
-  // Refresh ScrollTrigger to ensure all positions are calculated correctly
-  if (typeof ScrollTrigger !== 'undefined') {
-    ScrollTrigger.refresh();
-  }
 }
 
 // Execute when DOM is fully parsed
