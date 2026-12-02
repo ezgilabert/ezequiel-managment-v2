@@ -8,13 +8,13 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 * **Dark & Light Mode:** Seamless theme toggling with `localStorage` persistence and smooth CSS transitions across all elements.
 * **Dynamic Hero Carousel:** An automatic text carousel with a dot selector that changes the hero titles with smooth fade transitions. It respects `prefers-reduced-motion`, pauses auto-advance on hover/focus, and pauses when the browser tab is hidden (`visibilitychange`).
 * **Scroll Reveals & Progressive Text:** Native `IntersectionObserver` reveals and a scroll-driven character-by-character highlight. Both respect `prefers-reduced-motion`.
-* **Interactive Retro TV:** A photo-based TV (`assets/tv.png`, with a transparent background) with an HTML5 Canvas screen, eleven looping video channels sourced from `assets/videos/`, working channel controls over the TV dials and an OSD (On-Screen Display). Rendering and video playback pause when the TV is out of the viewport; reduced-motion preferences disable automatic channel changes and video playback. Includes keyboard accessibility with descriptive ARIA labels.
+* **Interactive Retro TV:** A photo-based TV (`assets/tv.png`, with a transparent background) with an HTML5 Canvas screen, thirteen looping video channels sourced from `assets/videos/`, working channel controls over the TV dials and an OSD (On-Screen Display). Playback pauses when the TV is out of the viewport. Video starts muted so autoplay can work; use the speaker button to enable sound after interacting with the page. Only clips that contain an audio track will produce sound. Reduced-motion preferences disable video playback and automatic channel changes.
 * **GSAP Service Card:** The Altrum-style services card uses GSAP for slide transitions when available; it remains navigable without GSAP and uses instant transitions when reduced motion is preferred.
 * **Modular Architecture:** Core logic is split into distinct ES6 modules for themes, navigation, scroll animations, the TV canvas, services, and the hero carousel.
 * **Async Loader:** A multi-stage loading screen with 3D logo/text reveals and a typewriter effect. It is an ES6 Module (`export function initLoader`) imported by `main.js`, uses `async/await`, and skips the full animation when reduced motion is preferred.
 * **Custom 404 Page:** A dedicated error page that reuses the site's design tokens (fonts, theme toggle, coral accent), featuring a pulsing lightning-bolt logo with coral glow and staggered fade-in content. It only loads `base.css`, `404.css` and the theme module.
 * **CSS Splitting:** The stylesheet is split into `base.css` (shared tokens, reset, typography, utilities) and page-specific files (`home.css`, `loader.css` and `404.css`). The 404 page does not load the heavy homepage styles.
-* **Accessibility:** Carousel dots use `aria-current`, theme toggle updates its `aria-label` dynamically, the retro TV canvas/dial are keyboard-focusable, and the loader is marked `aria-hidden`.
+* **Accessibility:** Carousel dots use `aria-current`, theme toggle updates its `aria-label` dynamically, the retro TV canvas, channel dials, and sound button are keyboard-focusable with descriptive labels, and the loader is marked `aria-hidden`.
 
 ## Project Structure
 
@@ -48,17 +48,19 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 │   ├── service-2.webp    # Unused image; not a WebP copy of service-2.jpg
 │   ├── service-3.webp    # Unused image; not a WebP copy of service-3.jpg
 │   ├── videos/
-│   │   ├── campervan.mp4       # Retro TV channel
-│   │   ├── foam.mp4             # Retro TV channel
-│   │   ├── mirror-monkey.mp4    # Retro TV channel
-│   │   ├── modeling-clay.mp4   # Retro TV channel
-│   │   ├── santa-claus.mp4      # Retro TV channel
-│   │   ├── shark.mp4            # Retro TV channel
-│   │   ├── shopping-bull.mp4    # Retro TV channel
-│   │   ├── soccer-leopard.mp4   # Retro TV channel
-│   │   ├── space.mp4            # Retro TV channel
-│   │   ├── toast-robot.mp4     # Retro TV channel
-│   │   └── water-train.mp4    # Retro TV channel
+│   │   ├── basketball-train.mp4
+│   │   ├── bear-cave.mp4
+│   │   ├── campervan.mp4
+│   │   ├── capybara-note.mp4
+│   │   ├── colorful-ocean.mp4
+│   │   ├── foam.mp4
+│   │   ├── mirror-monkey.mp4
+│   │   ├── musical-resonance.mp4
+│   │   ├── santa-claus.mp4
+│   │   ├── shark.mp4
+│   │   ├── shopping-bull.mp4
+│   │   ├── soccer-leopard.mp4
+│   │   └── space.mp4
 │   └── favicon.svg       # Logo and site icon
 └── readme.md
 ```

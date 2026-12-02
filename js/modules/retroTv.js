@@ -11,6 +11,7 @@ export class RetroTv {
     this.osdEl = document.getElementById('tvChannel');
     this.dialEl = document.getElementById('tvDial');
     this.previousEl = document.getElementById('tvPrevious');
+    this.soundToggleEl = document.getElementById('tvSoundToggle');
 
     this.isTvVisible = false;
     this.current = 0;
@@ -45,9 +46,11 @@ export class RetroTv {
       { name: 'SANTA CLAUS', src: 'assets/videos/santa-claus.mp4' },
       { name: 'SHARK', src: 'assets/videos/shark.mp4' },
       { name: 'SHOPPING BULL', src: 'assets/videos/shopping-bull.mp4' },
-      { name: 'TOAST ROBOT', src: 'assets/videos/toast-robot.mp4' },
-      { name: 'WATER TRAIN', src: 'assets/videos/water-train.mp4' },
-      { name: 'MODELING CLAY', src: 'assets/videos/modeling-clay.mp4' }
+      { name: 'BEAR CAVE', src: 'assets/videos/bear-cave.mp4' },
+      { name: 'BASKETBALL TRAIN', src: 'assets/videos/basketball-train.mp4' },
+      { name: 'CAPYBARA NOTE', src: 'assets/videos/capybara-note.mp4' },
+      { name: 'COLORFUL OCEAN', src: 'assets/videos/colorful-ocean.mp4' },
+      { name: 'MUSICAL RESONANCE', src: 'assets/videos/musical-resonance.mp4' }
     ];
     this.video.addEventListener('error', () => {
       console.error(`No se pudo cargar el video del canal ${this.channels[this.current].name}.`, this.video.error);
@@ -105,6 +108,21 @@ export class RetroTv {
         });
       }
     }
+  }
+
+  toggleSound() {
+    this.video.muted = !this.video.muted;
+    const soundEnabled = !this.video.muted;
+
+    if (this.soundToggleEl) {
+      this.soundToggleEl.setAttribute('aria-pressed', String(soundEnabled));
+      this.soundToggleEl.setAttribute(
+        'aria-label',
+        soundEnabled ? 'Silenciar televisor' : 'Activar sonido del televisor'
+      );
+    }
+
+    if (soundEnabled && this.isTvVisible) this.loadCurrentVideo();
   }
 
   drawVideo(t) {
@@ -169,6 +187,11 @@ export class RetroTv {
   }
 
   initDOMEvents() {
+    if (this.soundToggleEl) {
+      this.soundToggleEl.disabled = this.reduce;
+      this.soundToggleEl.addEventListener('click', () => this.toggleSound());
+    }
+
     if (this.canvas) {
       this.canvas.setAttribute('tabindex', '0');
       this.canvas.setAttribute('role', 'button');
