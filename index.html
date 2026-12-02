@@ -51,7 +51,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
 
-  <!-- GSAP & SCROLLTRIGGER -->
+  <!-- GSAP -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js" defer></script>
   <!-- STYLES -->
   <link rel="stylesheet" href="css/loader.css" />
@@ -200,32 +200,22 @@
         </div>
         <div class="about__art reveal" data-d="1">
           <div class="retro-tv" id="retroTv">
-            <div class="retro-tv__cabinet">
-              <div class="retro-tv__screen-wrap">
-                <div class="retro-tv__screen">
-                  <canvas id="tvCanvas" width="320" height="240" 
-                    aria-label="Televisión retro interactiva. Usa Enter o Espacio para cambiar de canal." 
-                    role="button" tabindex="0">
-                    Tu navegador no soporta canvas. Esta es una TV retro decorativa.
-                  </canvas>
-                  <div class="retro-tv__scanlines" aria-hidden="true"></div>
-                  <div class="retro-tv__glass" aria-hidden="true"></div>
-                  <div class="retro-tv__static" aria-hidden="true"></div>
-                  <div class="retro-tv__osd" id="tvChannel">CH 01 <small>NO SIGNAL</small></div>
-                </div>
+            <div class="retro-tv__image">
+              <img src="assets/tv.png" alt="Televisor retro azul" width="2694" height="1504">
+              <div class="retro-tv__screen">
+                <canvas id="tvCanvas" width="320" height="230"
+                  aria-label="Televisión retro interactiva. Usa Enter o Espacio para cambiar de canal."
+                  role="button" tabindex="0">
+                  Tu navegador no soporta canvas. Esta es una TV retro decorativa.
+                </canvas>
+                <div class="retro-tv__scanlines" aria-hidden="true"></div>
+                <div class="retro-tv__glass" aria-hidden="true"></div>
+                <div class="retro-tv__static" aria-hidden="true"></div>
+                <div class="retro-tv__osd" id="tvChannel">CH 01 <small>CAMPERVAN</small></div>
               </div>
-              <div class="retro-tv__panel">
-                <div class="retro-tv__indicator" id="tvIndicator">CH 01</div>
-                <div class="retro-tv__dial-wrap">
-                  <div class="retro-tv__dial" id="tvDial" role="button" tabindex="0" aria-label="Cambiar canal" title="Cambiar canal">
-                    <span class="retro-tv__dial-pointer"></span>
-                  </div>
-                </div>
-                <div class="retro-tv__buttons" aria-hidden="true"><span></span><span></span><span></span></div>
-                <div class="retro-tv__speaker" aria-hidden="true"></div>
-              </div>
+              <button class="retro-tv__channel-control retro-tv__channel-control--previous" id="tvPrevious" type="button" aria-label="Canal anterior"></button>
+              <button class="retro-tv__channel-control retro-tv__channel-control--next" id="tvDial" type="button" aria-label="Canal siguiente" title="Canal siguiente"></button>
             </div>
-            <div class="retro-tv__legs" aria-hidden="true"><span></span><span></span></div>
           </div>
         </div>
       </div>

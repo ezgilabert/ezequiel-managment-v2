@@ -9,11 +9,13 @@ export class RetroTv {
 
     this.retroTv = document.getElementById('retroTv');
     this.osdEl = document.getElementById('tvChannel');
-    this.indEl = document.getElementById('tvIndicator');
     this.dialEl = document.getElementById('tvDial');
+    this.previousEl = document.getElementById('tvPrevious');
 
     this.isTvVisible = false;
     this.current = 0;
+    this.nextDialRotation = 0;
+    this.previousDialRotation = 0;
     this.changing = false;
     this.lastSwitch = performance.now();
     this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -47,9 +49,6 @@ export class RetroTv {
       { name: 'WATER TRAIN', src: 'assets/videos/water-train.mp4' },
       { name: 'MODELING CLAY', src: 'assets/videos/modeling-clay.mp4' }
     ];
-    if (this.dialEl && this.dialEl.parentElement) {
-      this.dialEl.parentElement.style.setProperty('--channel-step', `${360 / this.channels.length}deg`);
-    }
     this.video.addEventListener('error', () => {
       console.error(`No se pudo cargar el video del canal ${this.channels[this.current].name}.`, this.video.error);
     });
@@ -86,7 +85,6 @@ export class RetroTv {
   updateOSD() {
     const n = String(this.current + 1).padStart(2, '0');
     if (this.osdEl) this.osdEl.innerHTML = `CH ${n} <small>${this.channels[this.current].name}</small>`;
-    if (this.indEl) this.indEl.textContent = `CH ${n}`;
   }
 
   loadCurrentVideo() {
@@ -122,9 +120,15 @@ export class RetroTv {
     this.changing = true;
     this.current = (this.current + dir + this.channels.length) % this.channels.length;
     this.updateOSD();
+    if (dir > 0 && this.dialEl) {
+      this.nextDialRotation = (this.nextDialRotation + 30) % 360;
+      this.dialEl.style.setProperty('--rotation', `${this.nextDialRotation}deg`);
+    } else if (dir < 0 && this.previousEl) {
+      this.previousDialRotation = (this.previousDialRotation - 30 + 360) % 360;
+      this.previousEl.style.setProperty('--rotation', `${this.previousDialRotation}deg`);
+    }
     if (this.isTvVisible) this.loadCurrentVideo();
     if (this.retroTv) this.retroTv.classList.add('is-changing');
-    if (this.dialEl) this.dialEl.style.transform = `rotate(${this.current * 360 / this.channels.length}deg)`;
 
     setTimeout(() => {
       if (this.retroTv) this.retroTv.classList.remove('is-changing');
@@ -178,9 +182,7 @@ export class RetroTv {
     }
     if (this.dialEl) {
       this.dialEl.addEventListener('click', () => this.changeChannel(1));
-      this.dialEl.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.changeChannel(1); }
-      });
     }
+    if (this.previousEl) this.previousEl.addEventListener('click', () => this.changeChannel(-1));
   }
 }

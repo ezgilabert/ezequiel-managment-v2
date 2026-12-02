@@ -8,7 +8,7 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 * **Dark & Light Mode:** Seamless theme toggling with `localStorage` persistence and smooth CSS transitions across all elements.
 * **Dynamic Hero Carousel:** An automatic text carousel with a dot selector that changes the hero titles with smooth fade transitions. It respects `prefers-reduced-motion`, pauses auto-advance on hover/focus, and pauses when the browser tab is hidden (`visibilitychange`).
 * **Scroll Reveals & Progressive Text:** Native `IntersectionObserver` reveals and a scroll-driven character-by-character highlight. Both respect `prefers-reduced-motion`.
-* **Interactive Retro TV:** An HTML5 Canvas TV with eleven looping video channels sourced from `assets/videos/`, an interactive dial and OSD (On-Screen Display). Rendering and video playback pause when the TV is out of the viewport; reduced-motion preferences disable automatic channel changes and video playback. Includes keyboard accessibility with descriptive ARIA labels.
+* **Interactive Retro TV:** A photo-based TV (`assets/tv.png`, with a transparent background) with an HTML5 Canvas screen, eleven looping video channels sourced from `assets/videos/`, working channel controls over the TV dials and an OSD (On-Screen Display). Rendering and video playback pause when the TV is out of the viewport; reduced-motion preferences disable automatic channel changes and video playback. Includes keyboard accessibility with descriptive ARIA labels.
 * **GSAP Service Card:** The Altrum-style services card uses GSAP for slide transitions when available; it remains navigable without GSAP and uses instant transitions when reduced motion is preferred.
 * **Modular Architecture:** Core logic is split into distinct ES6 modules for themes, navigation, scroll animations, the TV canvas, services, and the hero carousel.
 * **Async Loader:** A multi-stage loading screen with 3D logo/text reveals and a typewriter effect. It is an ES6 Module (`export function initLoader`) imported by `main.js`, uses `async/await`, and skips the full animation when reduced motion is preferred.
@@ -40,6 +40,13 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 │       └── heroCarousel.js     # Hero text carousel (reduced-motion + a11y + visibility pause)
 ├── assets/
 │   ├── dog.jpg           # Hero image
+│   ├── tv.png            # Photo-based retro TV with transparent background
+│   ├── service-1.jpg     # Service card image 1 (used)
+│   ├── service-2.jpg     # Service card image 2 (used)
+│   ├── service-3.jpg     # Service card image 3 (used)
+│   ├── service-1.webp    # Unused image; not a WebP copy of service-1.jpg
+│   ├── service-2.webp    # Unused image; not a WebP copy of service-2.jpg
+│   ├── service-3.webp    # Unused image; not a WebP copy of service-3.jpg
 │   ├── videos/
 │   │   ├── campervan.mp4       # Retro TV channel
 │   │   ├── foam.mp4             # Retro TV channel
@@ -52,11 +59,8 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 │   │   ├── space.mp4            # Retro TV channel
 │   │   ├── toast-robot.mp4     # Retro TV channel
 │   │   └── water-train.mp4    # Retro TV channel
-│   ├── service-1.webp    # Service card image 1
-│   ├── service-2.webp    # Service card image 2
-│   ├── service-3.webp    # Service card image 3
 │   └── favicon.svg       # Logo and site icon
-└── README.md
+└── readme.md
 ```
 
 ## Technologies Used
@@ -70,7 +74,7 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 
 * **Initialization Strategy (`main.js`):** The application initialization is split into two phases. `initImmediateUI()` runs on `DOMContentLoaded` for immediate interactivity (menus, theme, canvas, loader). `initDeferredAssets()` runs on `window.load` to initialize the services card after its external GSAP dependency has loaded.
 * **CSS split:** `base.css` (shared tokens/reset/typography) is loaded on every page. `home.css` only on index, `404.css` only on 404. The 404 page also loads `404.css` and the shared theme module, but skips GSAP, the loader, and the retro TV.
-* **Responsive Hero Image:** The hero image uses `srcset` and `sizes` attributes to prepare for multiple image resolutions (e.g., WebP/AVIF variants), improving LCP on mobile devices.
+* **Image Delivery:** Service slides currently use JPEGs. WebP files with matching names are present but are unrelated images and are not referenced by the page. The hero currently has one 800w JPEG candidate; add actual size variants before expanding its `srcset`.
 * **Reduced motion:** Loader, hero carousel, progressive text, reveal, the services card and 404 animations respect `prefers-reduced-motion`.
 * **Accessibility:** Carousel dots use `aria-current`, theme toggle updates its `aria-label`, retro TV canvas and dial are keyboard-focusable and include descriptive ARIA labels, and the loader is `aria-hidden`.
 * **Asynchronous Loader (ES6 Module):** `loader.js` uses Promises and `async/await` instead of nested `setTimeout` callbacks, and is imported directly into `main.js`, making the animation sequence easier to read and modify while keeping the global scope clean.
@@ -88,7 +92,7 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 
 1. Clone the repository:
    ```bash
-   git clone https://github.com/your-username/your-repo-name.git
+   git clone https://github.com/ezgilabert/ezequiel-managment-v2.git
    ```
 2. Navigate to the project folder.
 3. Start a local server. You can use any of the following methods:
@@ -101,7 +105,7 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 * **Theme Colors:** The entire color palette is controlled via CSS variables at the top of `css/base.css` under the `:root` and `[data-theme="dark"]` selectors.
 * **Hero Content:** The carousel phrases can be edited directly in the `titles` array inside `js/modules/heroCarousel.js`.
 * **Language Standard:** The website visible text is in Spanish, while the code structure, comments, and variables are in English.
-* **Images:** All local images are placed in the `assets/` folder. The service section uses locally optimized `.webp` images. It is recommended to generate `dog-400.webp`, `dog-800.webp`, and `dog-1200.webp` and update the `srcset` in `index.html` to fully leverage responsive image loading.
+* **Images:** All local images are placed in the `assets/` folder. Service slides use `.jpg` images. The similarly named `.webp` files are different images, not optimized copies. The hero currently uses `dog.jpg`; responsive hero variants can be added later with matching `srcset` entries.
 * **404 Route & Base Path:** The 404 page chooses its base path from the current URL: the repository path `/ezequiel-managment-v2/` on GitHub Pages, or `/` on the custom domain.
 
 ## Deploying the 404
