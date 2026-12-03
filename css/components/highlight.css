@@ -1,0 +1,20 @@
+/* ================= HIGHLIGHT ================= */
+.highlight-section {
+  display: flex; 
+  justify-content: center; 
+  align-items: center; 
+  text-align: center;
+  min-height: 30vh;
+  padding-block: clamp(60px, 10vw, 120px);
+  
+  border-top: 1px solid var(--line); 
+  border-bottom: 1px solid var(--line);
+}
+.highlight-text {
+  font-size: clamp(2rem, 4.5vw, 4.2rem);
+  font-weight: 600; line-height: 1.15; letter-spacing: -0.03em;
+  max-width: 900px; margin: 0 auto; color: var(--ink);
+}
+.highlight-word { display: inline-block; margin-right: 0.25em; }
+.highlight-word:last-child { margin-right: 0; }
+.highlight-char { color: var(--line-2); transition: color 0.1s linear; }

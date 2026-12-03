@@ -7,7 +7,7 @@
   .hero__copy { max-width: 100%; }
   .hero__art {
     width: 100%; max-width: 520px; margin: 0 auto;
-    aspect-ratio: 4/4.5; border-radius: var(--r-md);
+    aspect-ratio: 9/10; border-radius: 0;
   }
   .altrum-card {
     grid-template-columns: 1fr; min-height: auto;
@@ -110,4 +110,10 @@
   .custom-nav__container { padding: 10px 14px; }
   .altrum-img-container { height: 240px; }
   .altrum-content { padding: 1.5rem; }
+}
+
+@media (max-width: 360px) {
+  .hero__photo-caption { gap: 2px; letter-spacing: .08em; }
+  .hero__photo-caption i { padding-inline: 1px; }
+  .hero__photo-coordinates { letter-spacing: .02em; }
 }

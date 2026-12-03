@@ -158,13 +158,24 @@
           </p>
         </div>
         <div class="hero__art reveal" data-d="2">
-          <img class="hero__photo" 
-               src="assets/dog.jpg" 
-               srcset="assets/dog.jpg 800w" 
-               sizes="(max-width: 768px) 100vw, 50vw"
-               alt="Ezequiel with his dog in the snow"
-               width="800" height="880" 
-               loading="eager" fetchpriority="high" decoding="async" />
+          <div class="hero__polaroid">
+            <span class="hero__tape hero__tape--top-left" aria-hidden="true"></span>
+            <span class="hero__tape hero__tape--bottom-right" aria-hidden="true"></span>
+            <div class="hero__photo-mat">
+              <img class="hero__photo"
+                   src="assets/dog.jpg"
+                   srcset="assets/dog.jpg 1632w"
+                   sizes="(max-width: 768px) 100vw, 50vw"
+                   alt="Ezequiel y su perro en la nieve"
+                   width="800" height="880"
+                   loading="eager" fetchpriority="high" decoding="async" />
+            </div>
+            <span class="hero__photo-side" aria-hidden="true">TALENT &amp; STRATEGY</span>
+            <div class="hero__photo-caption">
+              <span>Winter <i aria-hidden="true">❉</i> 2026</span>
+              <span class="hero__photo-coordinates" title="Cerro Catedral, Bariloche, Argentina">41°10′01″ S · 71°27′51″ O</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -331,7 +342,7 @@
             <div class="contact-v4__socials">
               <div class="contact-v4__location">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
-                Argentina
+                Buenos Aires, Argentina
               </div>
               <a href="mailto:ezequielgarciagilabert@gmail.com">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>

@@ -7,12 +7,6 @@ export class RetroTv {
     if (!this.canvas) return;
 
     this.ctx = this.canvas.getContext('2d');
-    if (!this.ctx) {
-      this.canvas.hidden = true;
-      return;
-    }
-    this.W = this.canvas.width;
-    this.H = this.canvas.height;
 
     this.retroTv = document.getElementById('retroTv');
     this.osdEl = document.getElementById('tvChannel');
@@ -48,12 +42,20 @@ export class RetroTv {
     this.video.preload = 'auto';
 
     this.channels = TV_CHANNELS;
-    this.dialStep = 360 / this.channels.length;
+    this.dialStep = 30;
     this.video.addEventListener('error', () => {
       console.error(`No se pudo cargar el video del canal ${this.channels[this.current].name}.`, this.video.error);
     });
 
     this.initDOMEvents();
+    if (!this.ctx) {
+      this.canvas.hidden = true;
+      this.updateOSD();
+      return;
+    }
+
+    this.W = this.canvas.width;
+    this.H = this.canvas.height;
     this.initObserver();
     this.updateOSD();
   }

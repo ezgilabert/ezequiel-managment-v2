@@ -1,5 +1,7 @@
 @import url('./components/navigation.css');
 @import url('./components/hero.css');
+@import url('./components/highlight.css');
+@import url('./components/about.css');
 @import url('./components/retro-tv.css');
 @import url('./components/services.css');
 @import url('./components/contact.css');
