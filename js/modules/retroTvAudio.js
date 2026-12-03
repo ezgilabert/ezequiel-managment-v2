@@ -1,8 +1,11 @@
 const INTERFERENCE_START_DELAY_MS = 200;
+const DEFAULT_TV_VOLUME = 0.65;
+const DEFAULT_STEREO_BALANCE = 35;
 
 export class RetroTvAudio {
   constructor(video, { soundToggleEl, volumeControlEl, balanceControlEl, reduce }) {
     this.video = video;
+    this.video.volume = DEFAULT_TV_VOLUME;
     this.soundToggleEl = soundToggleEl;
     this.volumeControlEl = volumeControlEl;
     this.balanceControlEl = balanceControlEl;
@@ -16,7 +19,7 @@ export class RetroTvAudio {
     this.interferenceGain = null;
     this.interferenceLevel = 0;
     this.interferenceStartTimer = 0;
-    this.balance = 50;
+    this.balance = DEFAULT_STEREO_BALANCE;
     this.audioContext = null;
     this.mediaSource = null;
     this.stereoPanner = null;
@@ -127,6 +130,7 @@ export class RetroTvAudio {
 
     try {
       const panner = context.createStereoPanner();
+      panner.pan.value = (this.balance - 50) / 50;
       const source = context.createMediaElementSource(this.video);
       source.connect(panner);
       panner.connect(context.destination);

@@ -209,6 +209,9 @@ test('initializes the noise graph and routes video audio through stereo balance'
       reduce: false
     });
 
+    assert.equal(video.volume, 0.65);
+    assert.equal(volumeControl.value, '65');
+    assert.equal(balanceControl.value, '35');
     assert.equal(records.noiseStarted, false);
     assert.deepEqual([...events.keys()].sort(), ['canplay', 'loadstart', 'playing', 'stalled', 'waiting']);
     initializedAudio.setTvVisible(true);
@@ -217,6 +220,7 @@ test('initializes the noise graph and routes video audio through stereo balance'
     assert.equal(initializedAudio.ensureAudioRouting(), true);
     assert.equal(records.mediaSourceCount, 1);
     assert.equal(records.mediaPanner, panner);
+    assert.equal(panner.pan.value, -0.3);
 
     initializedAudio.setBalance(75);
     assert.equal(panner.pan.value, 0.5);
@@ -286,4 +290,41 @@ test('does not retry muted autoplay for an error from a stale channel', () => {
   assert.equal(playCalls, 0);
   assert.equal(video.muted, false);
   assert.equal(tv.audio.audioUnlocked, true);
+});
+
+test('screen input does not change channels, but the channel knobs do', () => {
+  const createControl = () => {
+    const listeners = new Map();
+    return {
+      addEventListener: (type, callback) => listeners.set(type, callback),
+      dispatch(type, event) {
+        listeners.get(type)?.(event);
+      },
+      listeners
+    };
+  };
+  const screen = createControl();
+  const nextDial = createControl();
+  const previousDial = createControl();
+  const tv = Object.create(RetroTv.prototype);
+  const channelChanges = [];
+  Object.assign(tv, {
+    retroTv: null,
+    soundToggleEl: null,
+    volumeControlEl: null,
+    balanceControlEl: null,
+    canvas: screen,
+    dialEl: nextDial,
+    previousEl: previousDial
+  });
+  tv.changeChannel = direction => channelChanges.push(direction);
+
+  tv.initDOMEvents();
+  screen.dispatch('click');
+  screen.dispatch('keydown', { key: 'Enter' });
+  assert.deepEqual(channelChanges, []);
+
+  nextDial.dispatch('click');
+  previousDial.dispatch('click');
+  assert.deepEqual(channelChanges, [1, -1]);
 });

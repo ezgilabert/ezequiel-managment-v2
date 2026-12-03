@@ -14,7 +14,7 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 * **Async Loader:** A multi-stage loading screen with 3D logo/text reveals and a typewriter effect. It is an ES6 Module (`export function initLoader`) imported by `main.js`, uses `async/await`, and skips the full animation when reduced motion is preferred.
 * **Custom 404 Page:** A dedicated error page that reuses the site's design tokens (fonts, theme toggle, coral accent), featuring a pulsing lightning-bolt logo with coral glow and staggered fade-in content. It only loads `base.css`, `404.css` and the theme module.
 * **CSS Splitting:** The stylesheet is split into `base.css` (shared tokens, reset, typography, utilities) and page-specific files (`home.css`, `loader.css` and `404.css`). The 404 page does not load the heavy homepage styles.
-* **Accessibility:** Carousel dots use `aria-current`, the theme and sound toggles update their labels dynamically, the retro TV canvas and dials are keyboard-accessible, and both volume sliders have descriptive labels. The loader is marked `aria-hidden`.
+* **Accessibility:** Carousel dots use `aria-current`, the theme and sound toggles update their labels dynamically, the retro TV screen has a descriptive label, channel controls are keyboard-accessible, and both volume sliders have descriptive labels. The loader is marked `aria-hidden`.
 
 ## Project Structure
 
@@ -95,7 +95,7 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 * **CSS split:** `base.css` (shared tokens/reset/typography) is loaded on every page. `home.css` only on index, `404.css` only on 404. The 404 page also loads `404.css` and the shared theme module, but skips GSAP, the loader, and the retro TV.
 * **Image Delivery:** Service slides currently use JPEGs. WebP files with matching names are present but are unrelated images and are not referenced by the page. The hero currently has one 800w JPEG candidate; add actual size variants before expanding its `srcset`.
 * **Reduced motion:** Loader, hero carousel, progressive text, reveal, the services card and 404 animations respect `prefers-reduced-motion`.
-* **Accessibility:** Carousel dots use `aria-current`, theme toggle updates its `aria-label`, retro TV canvas and dial are keyboard-focusable and include descriptive ARIA labels, and the loader is `aria-hidden`.
+* **Accessibility:** Carousel dots use `aria-current`, the theme toggle updates its `aria-label`, the retro TV screen has a descriptive label and channel controls are keyboard-accessible, and the loader is `aria-hidden`.
 * **Asynchronous Loader (ES6 Module):** `loader.js` uses Promises and `async/await` instead of nested `setTimeout` callbacks, and is imported directly into `main.js`, making the animation sequence easier to read and modify while keeping the global scope clean.
 * **404 Page Isolation:** `404.html` only loads `base.css` + `404.css` + `theme.js`. It intentionally skips GSAP, the loader, and the retro TV so the error page renders instantly and stays self-contained.
 * **404 Base Path:** `404.html` selects `/ezequiel-managment-v2/` when served from this GitHub Pages project path and `/` when served from a custom domain root. Asset and navigation links use this base automatically.

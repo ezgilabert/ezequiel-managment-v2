@@ -37,7 +37,6 @@ export class RetroTv {
 
     this.video = document.createElement('video');
     this.video.muted = false;
-    this.video.volume = 0.5;
     this.video.loop = true;
     this.video.playsInline = true;
     this.video.preload = 'none';
@@ -270,17 +269,6 @@ export class RetroTv {
       this.balanceControlEl.addEventListener('input', () => this.setBalance(Number(this.balanceControlEl.value)));
     }
 
-    if (this.canvas) {
-      this.canvas.setAttribute('tabindex', '0');
-      this.canvas.setAttribute('role', 'button');
-      this.canvas.addEventListener('click', () => this.changeChannel(1));
-      this.canvas.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          this.changeChannel(1);
-        }
-      });
-    }
     if (this.dialEl) {
       this.dialEl.addEventListener('click', () => this.changeChannel(1));
     }
