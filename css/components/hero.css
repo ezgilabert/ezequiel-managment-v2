@@ -59,15 +59,12 @@
 }
 .hero__tape--top-left{top:-10px;left:-25px;transform:rotate(-40deg);}
 .hero__tape--bottom-right{right:-25px;bottom:25px;transform:rotate(-40deg);}
-.hero__art:hover .hero__polaroid{transform:rotate(0deg) scale(1.02);}
+.hero__art:hover .hero__polaroid{transform:rotate(0deg);}
 .hero__photo-mat{
   position:absolute;top:3%;left:2.5%;right:6.5%;bottom:8%;
   padding:2px;border:1px solid var(--line);background:var(--bg);overflow:hidden;
 }
-.hero__photo{width:100%;height:100%;object-fit:cover;object-position:center 48%;display:block;transition:transform .8s var(--ease),filter .8s var(--ease);}
-@media (hover:hover) and (pointer:fine){
-  .hero__art:hover .hero__photo{transform:scale(1.025);filter:saturate(1.06);}
-}
+.hero__photo{width:100%;height:100%;object-fit:cover;object-position:center 48%;display:block;}
 .hero__photo-side{
   position:absolute;right:2.1%;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;
   color:var(--muted);font:500 clamp(.48rem, .7vw, .62rem)/1 var(--sans);
@@ -81,12 +78,11 @@
 }
 .hero__photo-caption i{color:var(--ink-soft);font-style:normal;padding-inline:3px;}
 .hero__photo-coordinates{justify-self:end;color:var(--ink-soft);letter-spacing:.08em;}
-html[data-theme="dark"] .hero__art::before{background:radial-gradient(ellipse at 50% 50%,rgba(36,40,52,.9) 0%,rgba(36,40,52,.56) 52%,transparent 100%);}
-html[data-theme="dark"] .hero__art::after{background:radial-gradient(ellipse at 78% 24%,rgba(140,81,71,.52) 0%,transparent 62%),radial-gradient(ellipse at 20% 76%,rgba(82,98,142,.58) 0%,transparent 68%);}
+html[data-theme="dark"] .hero__art::before{background:radial-gradient(ellipse at 50% 50%,rgba(55,34,29,.88) 0%,rgba(47,29,25,.58) 48%,rgba(27,18,17,.14) 78%,transparent 100%);}
+html[data-theme="dark"] .hero__art::after{background:radial-gradient(ellipse at 50% 50%,rgba(121,54,34,.34) 0%,rgba(92,43,30,.2) 40%,transparent 74%);}
 html[data-theme="dark"] .hero__photo-mat{background:var(--surface-2);}
 @media (prefers-reduced-motion:reduce){
-  .hero__polaroid,.hero__photo{transition:none;}
+  .hero__polaroid{transition:none;}
   .hero__art:hover .hero__polaroid{transform:rotate(-2.5deg);}
-  .hero__art:hover .hero__photo{transform:none;filter:none;}
 }
 

@@ -247,6 +247,10 @@
               </div>
               <button class="retro-tv__channel-control retro-tv__channel-control--previous" id="tvPrevious" type="button" aria-label="Canal anterior"></button>
               <button class="retro-tv__channel-control retro-tv__channel-control--next" id="tvDial" type="button" aria-label="Canal siguiente" title="Canal siguiente"></button>
+              <span class="retro-tv__control-mask retro-tv__control-mask--volume" aria-hidden="true"></span>
+              <span class="retro-tv__control-mask retro-tv__control-mask--balance" aria-hidden="true"></span>
+              <input class="retro-tv__volume-control" id="tvVolumeControl" type="range" min="0" max="100" step="1" value="50" aria-label="Volumen general del televisor" title="Arrastrar para ajustar el volumen">
+              <input class="retro-tv__balance-control" id="tvBalanceControl" type="range" min="0" max="100" step="1" value="50" aria-label="Balance estéreo del televisor" title="Arrastrar hacia la izquierda o la derecha">
             </div>
           </div>
         </div>

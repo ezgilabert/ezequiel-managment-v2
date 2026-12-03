@@ -13,6 +13,8 @@ export class RetroTv {
     this.dialEl = document.getElementById('tvDial');
     this.previousEl = document.getElementById('tvPrevious');
     this.soundToggleEl = document.getElementById('tvSoundToggle');
+    this.volumeControlEl = document.getElementById('tvVolumeControl');
+    this.balanceControlEl = document.getElementById('tvBalanceControl');
 
     this.isTvVisible = false;
     this.current = 0;
@@ -37,12 +39,20 @@ export class RetroTv {
 
     this.video = document.createElement('video');
     this.video.muted = true;
+    this.video.volume = 0.5;
     this.video.loop = true;
     this.video.playsInline = true;
     this.video.preload = 'auto';
 
     this.channels = TV_CHANNELS;
     this.dialStep = 30;
+    this.balance = 50;
+    this.audioContext = null;
+    this.mediaSource = null;
+    this.stereoPanner = null;
+    this.audioResumePending = null;
+    this.updateVolumeControls();
+    this.updateBalanceControl();
     this.video.addEventListener('error', () => {
       console.error(`No se pudo cargar el video del canal ${this.channels[this.current].name}.`, this.video.error);
     });
@@ -111,6 +121,13 @@ export class RetroTv {
 
   toggleSound() {
     this.video.muted = !this.video.muted;
+    this.updateSoundToggle();
+
+    if (!this.video.muted) this.resumeAudioContext();
+    if (!this.video.muted && this.isTvVisible) this.loadCurrentVideo();
+  }
+
+  updateSoundToggle() {
     const soundEnabled = !this.video.muted;
 
     if (this.soundToggleEl) {
@@ -120,8 +137,92 @@ export class RetroTv {
         soundEnabled ? 'Silenciar televisor' : 'Activar sonido del televisor'
       );
     }
+  }
 
-    if (soundEnabled && this.isTvVisible) this.loadCurrentVideo();
+  updateVolumeControls() {
+    if (!this.volumeControlEl) return;
+    this.volumeControlEl.value = String(Math.round(this.video.volume * 100));
+    this.volumeControlEl.disabled = this.reduce;
+  }
+
+  setVolume(value) {
+    this.video.volume = Math.max(0, Math.min(1, value / 100));
+
+    if (this.video.volume > 0) {
+      this.video.muted = false;
+      this.resumeAudioContext();
+    }
+    this.updateSoundToggle();
+    this.updateVolumeControls();
+
+    if (!this.video.muted && this.isTvVisible && this.video.paused) this.loadCurrentVideo();
+  }
+
+  updateBalanceControl() {
+    if (!this.balanceControlEl) return;
+    this.balanceControlEl.value = String(this.balance);
+    this.balanceControlEl.disabled = this.reduce;
+    this.balanceControlEl.setAttribute('aria-valuetext', this.getBalanceLabel());
+  }
+
+  getBalanceLabel() {
+    if (this.balance === 50) return 'Centro';
+    const side = this.balance < 50 ? 'Izquierda' : 'Derecha';
+    const amount = Math.abs(this.balance - 50) * 2;
+    return `${side} ${amount}%`;
+  }
+
+  ensureAudioRouting() {
+    if (this.stereoPanner) return true;
+
+    const AudioContextConstructor = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextConstructor) {
+      console.error('Este navegador no admite el balance estéreo del televisor.');
+      if (this.balanceControlEl) this.balanceControlEl.disabled = true;
+      return false;
+    }
+
+    try {
+      const context = new AudioContextConstructor();
+      if (typeof context.createStereoPanner !== 'function') {
+        console.error('Este navegador no admite el balance estéreo del televisor.');
+        if (this.balanceControlEl) this.balanceControlEl.disabled = true;
+        return false;
+      }
+
+      const panner = context.createStereoPanner();
+      const source = context.createMediaElementSource(this.video);
+      source.connect(panner);
+      panner.connect(context.destination);
+      this.audioContext = context;
+      this.mediaSource = source;
+      this.stereoPanner = panner;
+      return true;
+    } catch (error) {
+      console.error('No se pudo habilitar el balance estéreo del televisor.', error);
+      if (this.balanceControlEl) this.balanceControlEl.disabled = true;
+      return false;
+    }
+  }
+
+  setBalance(value) {
+    this.balance = Math.round(Math.max(0, Math.min(100, value)));
+    this.updateBalanceControl();
+
+    if (!this.ensureAudioRouting()) return;
+    this.stereoPanner.pan.value = (this.balance - 50) / 50;
+    this.resumeAudioContext();
+  }
+
+  resumeAudioContext() {
+    if (!this.audioContext || this.audioContext.state !== 'suspended' || this.audioResumePending) return;
+    this.audioResumePending = this.audioContext.resume()
+      .catch(error => {
+        console.error('No se pudo reanudar el audio del televisor.', error);
+      })
+      .finally(() => {
+        this.audioResumePending = null;
+      });
   }
 
   drawVideo(t) {
@@ -204,6 +305,12 @@ export class RetroTv {
     if (this.soundToggleEl) {
       this.soundToggleEl.disabled = this.reduce;
       this.soundToggleEl.addEventListener('click', () => this.toggleSound());
+    }
+    if (this.volumeControlEl) {
+      this.volumeControlEl.addEventListener('input', () => this.setVolume(Number(this.volumeControlEl.value)));
+    }
+    if (this.balanceControlEl) {
+      this.balanceControlEl.addEventListener('input', () => this.setBalance(Number(this.balanceControlEl.value)));
     }
 
     if (this.canvas) {
