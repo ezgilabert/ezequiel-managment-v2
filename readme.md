@@ -100,7 +100,7 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 * **404 Page Isolation:** `404.html` only loads `base.css` + `404.css` + `theme.js`. It intentionally skips GSAP, the loader, and the retro TV so the error page renders instantly and stays self-contained.
 * **404 Base Path:** `404.html` selects `/ezequiel-managment-v2/` when served from this GitHub Pages project path and `/` when served from a custom domain root. Asset and navigation links use this base automatically.
 * **Scroll Animation Split:** `scrollAnimations.js` is an orchestrator that delegates to `reveal.js` (IntersectionObserver-based reveal) and `progressiveText.js` (scroll-driven character highlight). Each concern lives in its own module.
-* **Retro TV Performance:** The TV only renders and plays its selected video while visible in the viewport. When reduced motion is preferred, video playback and automatic channel changes are disabled. The browser also throttles `requestAnimationFrame` when the tab is hidden.
+* **Retro TV Performance:** The TV defers channel loading, audio-context creation, and static-noise generation until it enters the viewport. Playback and rendering pause when it leaves the viewport. When reduced motion is preferred, video playback and automatic channel changes are disabled. The browser also throttles `requestAnimationFrame` when the tab is hidden.
 * **Services Card:** The service slides are controlled by GSAP timelines and use image/text reveal masks. Prev/next buttons and dot controls update the current slide and edition label.
 
 ## Getting Started

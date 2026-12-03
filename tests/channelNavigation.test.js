@@ -131,6 +131,7 @@ async function testMutedAutoplayFallback() {
     channels: [{ src: 'channel.mp4', name: 'TEST' }],
     current: 0,
     video,
+    isTvVisible: true,
     reduce: false,
     audio: {
       soundEnabled: true,

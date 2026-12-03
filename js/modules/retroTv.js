@@ -35,14 +35,12 @@ export class RetroTv {
     this.noiseCtx = this.noiseCan.getContext('2d');
     this.noiseFrames = [];
 
-    this.initNoise();
-
     this.video = document.createElement('video');
     this.video.muted = false;
     this.video.volume = 0.5;
     this.video.loop = true;
     this.video.playsInline = true;
-    this.video.preload = 'auto';
+    this.video.preload = 'none';
 
     this.channels = TV_CHANNELS;
     this.dialStep = 30;
@@ -71,6 +69,7 @@ export class RetroTv {
   }
 
   initNoise() {
+    if (this.noiseFrames.length) return;
     for (let nf = 0; nf < 6; nf++) {
       const id = this.noiseCtx.createImageData(160, 120);
       for (let pi = 0; pi < id.data.length; pi += 4) {
@@ -100,6 +99,8 @@ export class RetroTv {
   }
 
   loadCurrentVideo() {
+    if (!this.isTvVisible) return;
+
     const channel = this.channels[this.current];
     if (this.video.getAttribute('src') !== channel.src) {
       this.video.pause();
@@ -211,34 +212,45 @@ export class RetroTv {
 
   initObserver() {
     if (!('IntersectionObserver' in window)) {
-      this.isTvVisible = true;
-      this.audio.setTvVisible(true);
-      this.loadCurrentVideo();
-      this.loopFrame = requestAnimationFrame(this.loop.bind(this));
+      if (!this.retroTv) return;
+      const checkVisibility = () => {
+        const bounds = this.retroTv.getBoundingClientRect();
+        this.setTvVisible(bounds.bottom > 0 && bounds.top < window.innerHeight);
+      };
+      window.addEventListener('scroll', checkVisibility, { passive: true });
+      window.addEventListener('resize', checkVisibility);
+      checkVisibility();
       return;
     }
 
     this.observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        if (entry.isIntersecting) {
-          this.isTvVisible = true;
-          this.audio.setTvVisible(true);
-          this.lastFrame = performance.now();
-          this.loadCurrentVideo();
-          if (!this.loopFrame) this.loopFrame = requestAnimationFrame(this.loop.bind(this));
-        } else {
-          this.isTvVisible = false;
-          this.audio.setTvVisible(false);
-          this.video.pause();
-          if (this.loopFrame) {
-            cancelAnimationFrame(this.loopFrame);
-            this.loopFrame = 0;
-          }
-        }
+        this.setTvVisible(entry.isIntersecting);
       });
     }, { threshold: 0.1 });
 
     if (this.retroTv) this.observer.observe(this.retroTv);
+  }
+
+  setTvVisible(visible) {
+    const isVisible = Boolean(visible);
+    if (this.isTvVisible === isVisible) return;
+
+    this.isTvVisible = isVisible;
+    this.audio.setTvVisible(isVisible);
+    if (isVisible) {
+      this.initNoise();
+      this.lastFrame = performance.now();
+      this.loadCurrentVideo();
+      if (!this.loopFrame) this.loopFrame = requestAnimationFrame(this.loop.bind(this));
+      return;
+    }
+
+    this.video.pause();
+    if (this.loopFrame) {
+      cancelAnimationFrame(this.loopFrame);
+      this.loopFrame = 0;
+    }
   }
 
   initDOMEvents() {

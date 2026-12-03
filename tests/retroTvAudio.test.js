@@ -209,8 +209,10 @@ test('initializes the noise graph and routes video audio through stereo balance'
       reduce: false
     });
 
-    assert.equal(records.noiseStarted, true);
+    assert.equal(records.noiseStarted, false);
     assert.deepEqual([...events.keys()].sort(), ['canplay', 'loadstart', 'playing', 'stalled', 'waiting']);
+    initializedAudio.setTvVisible(true);
+    assert.equal(records.noiseStarted, true);
     assert.equal(initializedAudio.ensureAudioRouting(), true);
     assert.equal(initializedAudio.ensureAudioRouting(), true);
     assert.equal(records.mediaSourceCount, 1);
@@ -226,6 +228,34 @@ test('initializes the noise graph and routes video audio through stereo balance'
     if (hadWindow) globalThis.window = originalWindow;
     else delete globalThis.window;
   }
+});
+
+test('does not load or play a channel before the TV is visible', () => {
+  let loadCalls = 0;
+  let playCalls = 0;
+  const video = {
+    getAttribute: () => null,
+    pause() {},
+    load() { loadCalls++; },
+    play() {
+      playCalls++;
+      return Promise.resolve();
+    }
+  };
+  const tv = Object.create(RetroTv.prototype);
+  Object.assign(tv, {
+    isTvVisible: false,
+    channels: [{ src: 'channel.mp4', name: 'TEST' }],
+    current: 0,
+    video,
+    audio: { setLoadingNoise() {} },
+    reduce: false
+  });
+
+  tv.loadCurrentVideo();
+
+  assert.equal(loadCalls, 0);
+  assert.equal(playCalls, 0);
 });
 
 test('does not retry muted autoplay for an error from a stale channel', () => {

@@ -22,7 +22,6 @@ export class RetroTvAudio {
     this.stereoPanner = null;
     this.audioResumePending = null;
 
-    if (window.AudioContext || window.webkitAudioContext) this.ensureAudioContext();
     this.updateVolumeControls();
     this.updateBalanceControl();
     this.updateSoundToggle();
@@ -226,7 +225,11 @@ export class RetroTvAudio {
 
   setTvVisible(visible) {
     this.isTvVisible = Boolean(visible);
-    if (!this.isTvVisible) this.setLoadingNoise(false);
+    if (!this.isTvVisible) {
+      this.setLoadingNoise(false);
+    } else if (!this.reduce) {
+      this.ensureAudioContext();
+    }
   }
 
   unlockAudio() {

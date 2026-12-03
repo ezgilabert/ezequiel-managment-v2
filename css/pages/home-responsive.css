@@ -117,3 +117,91 @@
   .hero__photo-caption i { padding-inline: 1px; }
   .hero__photo-coordinates { letter-spacing: .02em; }
 }
+
+@media (min-width: 1600px) {
+  html { font-size: 24px; }
+  body { font-size: 1rem; }
+  :root { --pad: clamp(30px, 4.5vw, 90px); }
+  .wrap { width: min(100% - (var(--pad) * 2), 1980px); }
+  .section { padding-block: clamp(120px, 11vw, 225px); }
+
+  .custom-nav { padding: 27px 30px; }
+  .custom-nav.is-stuck { padding-block: 18px; }
+  .custom-nav__container {
+    max-width: 570px;
+    padding: 15px 24px;
+    border-radius: 24px;
+  }
+  .custom-nav__container.dropdown-open { border-radius: 24px 24px 0 0; }
+  .custom-nav__logo-img {
+    width: 33px !important;
+    height: 33px !important;
+    max-width: 33px !important;
+    max-height: 33px !important;
+  }
+  .nav-dropdown { padding: 12px 24px 24px; }
+  .nav-dropdown__item { padding: 21px 6px; }
+
+  .hero {
+    padding-top: clamp(240px, 20vh, 315px);
+    padding-bottom: clamp(90px, 8vw, 150px);
+  }
+  .hero__grid { gap: clamp(48px, 3vw, 72px); }
+  .hero__copy { max-width: 960px; }
+  .hero__title { margin-top: 39px; }
+  .hero__sub { margin-top: 45px; }
+  .hero__selector { gap: 15px; margin-top: 36px; }
+  .hero__dot { width: 15px; height: 15px; }
+  .hero__art { width: min(100%, 780px); }
+  .hero__art::before { filter: blur(27px); }
+  .hero__art::after { filter: blur(45px); }
+  .hero__polaroid { box-shadow: 12px 18px 37.5px rgba(0,0,0,.2); }
+  .hero__tape {
+    width: clamp(93px, 23%, 135px);
+    height: clamp(30px, 7%, 45px);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  .hero__tape--top-left { top: -15px; left: -37.5px; }
+  .hero__tape--bottom-right { right: -37.5px; bottom: 37.5px; }
+
+  .about__grid { gap: clamp(60px, 4vw, 96px); }
+  .about__copy .body-lg { margin-top: 39px; }
+  .about__copy .body-lg + .body-lg { margin-top: 27px; }
+  .retro-tv { width: min(100%, 870px); }
+  .retro-tv__sound-toggle { width: 42px; height: 42px; padding: 7.5px; }
+
+  .highlight-section { padding-block: clamp(90px, 10vw, 180px); }
+  .services { padding-block: clamp(90px, 8vw, 180px); }
+  .services__head { max-width: 1140px; margin-bottom: clamp(72px, 6vw, 120px); }
+  .services__head h2,
+  .services__head .body-lg { margin-top: 33px; }
+  .altrum-card {
+    max-width: 1728px;
+    min-height: 960px;
+    border-radius: 48px;
+  }
+  .altrum-counter {
+    bottom: 36px;
+    left: 36px;
+    gap: 15px;
+    padding: 12px 24px;
+  }
+  .altrum-counter .line-sep { width: 36px; }
+  .altrum-dots { gap: 12px; }
+  .dot-btn { width: 15px; height: 15px; }
+
+  .contact-v4 { padding-block: clamp(120px, 10vw, 225px); }
+  .contact-v4__grid {
+    gap: clamp(60px, 6vw, 150px);
+    padding-top: 90px;
+  }
+  .contact-v4__info { max-width: 720px; }
+  .contact-v4__info p { margin-bottom: 60px; }
+  .contact-v4__socials { gap: 30px 48px; }
+  .contact-v4__location { gap: 12px; }
+  .contact-v4__location svg,
+  .contact-v4__socials a svg { width: 27px; height: 27px; }
+  .footer { padding: 45px 0; }
+  .footer__inner { gap: 21px; }
+}
