@@ -1,3 +1,5 @@
+import { subscribeToScroll } from './scrollCoordinator.js';
+
 export function initProgressiveText() {
   const progressiveText = document.querySelector('.highlight-text');
   if (!progressiveText) return;
@@ -30,8 +32,6 @@ export function initProgressiveText() {
     return;
   }
 
-  let tickingText = false;
-
   const updateProgressiveText = () => {
     const rect = progressiveText.getBoundingClientRect();
     const start = window.innerHeight * 0.9;
@@ -47,15 +47,5 @@ export function initProgressiveText() {
     });
   };
 
-  window.addEventListener('scroll', () => {
-    if (!tickingText) {
-      window.requestAnimationFrame(() => {
-        updateProgressiveText();
-        tickingText = false;
-      });
-      tickingText = true;
-    }
-  }, { passive: true });
-
-  updateProgressiveText();
+  subscribeToScroll(updateProgressiveText);
 }

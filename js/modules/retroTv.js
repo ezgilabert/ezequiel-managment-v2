@@ -1,9 +1,16 @@
+import { TV_CHANNELS } from '../data/channels.js';
+import { getNextChannelIndex } from './channelNavigation.js';
+
 export class RetroTv {
   constructor(canvasId) {
     this.canvas = document.getElementById(canvasId);
     if (!this.canvas) return;
 
     this.ctx = this.canvas.getContext('2d');
+    if (!this.ctx) {
+      this.canvas.hidden = true;
+      return;
+    }
     this.W = this.canvas.width;
     this.H = this.canvas.height;
 
@@ -22,6 +29,9 @@ export class RetroTv {
     this.reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.channelDuration = 9000;
     this.lastFrame = 0;
+    this.loopFrame = 0;
+    this.changeTimer = 0;
+    this.observer = null;
 
     this.noiseCan = document.createElement('canvas');
     this.noiseCan.width = 160;
@@ -37,22 +47,8 @@ export class RetroTv {
     this.video.playsInline = true;
     this.video.preload = 'auto';
 
-    this.channels = [
-      { name: 'CAMPERVAN', src: 'assets/videos/campervan.mp4' },
-      { name: 'SPACE', src: 'assets/videos/space.mp4' },
-      { name: 'FOAM', src: 'assets/videos/foam.mp4' },
-      { name: 'SOCCER LEOPARD', src: 'assets/videos/soccer-leopard.mp4' },
-      { name: 'MIRROR MONKEY', src: 'assets/videos/mirror-monkey.mp4' },
-      { name: 'SANTA CLAUS', src: 'assets/videos/santa-claus.mp4' },
-      { name: 'SHARK', src: 'assets/videos/shark.mp4' },
-      { name: 'SHOPPING BULL', src: 'assets/videos/shopping-bull.mp4' },
-      { name: 'BEAR CAVE', src: 'assets/videos/bear-cave.mp4' },
-      { name: 'BASKETBALL TRAIN', src: 'assets/videos/basketball-train.mp4' },
-      { name: 'CAPYBARA NOTE', src: 'assets/videos/capybara-note.mp4' },
-      { name: 'MUSICAL RESONANCE', src: 'assets/videos/musical-resonance.mp4' },
-      { name: 'AIR DJ', src: 'assets/videos/air-dj.mp4' },
-      { name: 'WATER COOKING', src: 'assets/videos/water-cooking.mp4' }
-    ];
+    this.channels = TV_CHANNELS;
+    this.dialStep = 360 / this.channels.length;
     this.video.addEventListener('error', () => {
       console.error(`No se pudo cargar el video del canal ${this.channels[this.current].name}.`, this.video.error);
     });
@@ -137,27 +133,31 @@ export class RetroTv {
   changeChannel(dir = 1) {
     if (this.changing) return;
     this.changing = true;
-    this.current = (this.current + dir + this.channels.length) % this.channels.length;
+    this.current = getNextChannelIndex(this.current, dir, this.channels.length);
     this.updateOSD();
     if (dir > 0 && this.dialEl) {
-      this.nextDialRotation = (this.nextDialRotation + 30) % 360;
+      this.nextDialRotation += this.dialStep;
       this.dialEl.style.setProperty('--rotation', `${this.nextDialRotation}deg`);
     } else if (dir < 0 && this.previousEl) {
-      this.previousDialRotation = (this.previousDialRotation - 30 + 360) % 360;
+      this.previousDialRotation -= this.dialStep;
       this.previousEl.style.setProperty('--rotation', `${this.previousDialRotation}deg`);
     }
     if (this.isTvVisible) this.loadCurrentVideo();
     if (this.retroTv) this.retroTv.classList.add('is-changing');
 
-    setTimeout(() => {
+    this.changeTimer = window.setTimeout(() => {
       if (this.retroTv) this.retroTv.classList.remove('is-changing');
       this.changing = false; this.lastSwitch = performance.now();
     }, 220);
   }
 
   loop(now) {
+    this.loopFrame = 0;
     if (!this.isTvVisible) return;
-    if (this.reduce && now - this.lastFrame < 500) { requestAnimationFrame(this.loop.bind(this)); return; }
+    if (this.reduce && now - this.lastFrame < 500) {
+      this.loopFrame = requestAnimationFrame(this.loop.bind(this));
+      return;
+    }
     this.lastFrame = now;
     this.ctx.fillStyle = '#000'; this.ctx.fillRect(0, 0, this.W, this.H);
 
@@ -166,25 +166,36 @@ export class RetroTv {
     if (!this.changing && !this.reduce && now - this.lastSwitch > this.channelDuration) {
       this.changeChannel(1);
     }
-    requestAnimationFrame(this.loop.bind(this));
+    this.loopFrame = requestAnimationFrame(this.loop.bind(this));
   }
 
   initObserver() {
-    const observer = new IntersectionObserver((entries) => {
+    if (!('IntersectionObserver' in window)) {
+      this.isTvVisible = true;
+      this.loadCurrentVideo();
+      this.loopFrame = requestAnimationFrame(this.loop.bind(this));
+      return;
+    }
+
+    this.observer = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           this.isTvVisible = true;
           this.lastFrame = performance.now();
           this.loadCurrentVideo();
-          requestAnimationFrame(this.loop.bind(this));
+          if (!this.loopFrame) this.loopFrame = requestAnimationFrame(this.loop.bind(this));
         } else {
           this.isTvVisible = false;
           this.video.pause();
+          if (this.loopFrame) {
+            cancelAnimationFrame(this.loopFrame);
+            this.loopFrame = 0;
+          }
         }
       });
     }, { threshold: 0.1 });
 
-    if (this.retroTv) observer.observe(this.retroTv);
+    if (this.retroTv) this.observer.observe(this.retroTv);
   }
 
   initDOMEvents() {

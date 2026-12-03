@@ -8,7 +8,7 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 * **Dark & Light Mode:** Seamless theme toggling with `localStorage` persistence and smooth CSS transitions across all elements.
 * **Dynamic Hero Carousel:** An automatic text carousel with a dot selector that changes the hero titles with smooth fade transitions. It respects `prefers-reduced-motion`, pauses auto-advance on hover/focus, and pauses when the browser tab is hidden (`visibilitychange`).
 * **Scroll Reveals & Progressive Text:** Native `IntersectionObserver` reveals and a scroll-driven character-by-character highlight. Both respect `prefers-reduced-motion`.
-* **Interactive Retro TV:** A photo-based TV (`assets/tv.png`, with a transparent background) with an HTML5 Canvas screen, thirteen looping video channels sourced from `assets/videos/`, working channel controls over the TV dials and an OSD (On-Screen Display). Playback pauses when the TV is out of the viewport. Video starts muted so autoplay can work; use the speaker button to enable sound after interacting with the page. Only clips that contain an audio track will produce sound. Reduced-motion preferences disable video playback and automatic channel changes.
+* **Interactive Retro TV:** A photo-based TV (`assets/tv.png`, with a transparent background) with an HTML5 Canvas screen, fourteen looping video channels sourced from `assets/videos/`, working channel controls over the TV dials and an OSD (On-Screen Display). Playback pauses when the TV is out of the viewport. Video starts muted so autoplay can work; use the speaker button to enable sound after interacting with the page. Only clips that contain an audio track will produce sound. Reduced-motion preferences disable video playback and automatic channel changes.
 * **GSAP Service Card:** The Altrum-style services card uses GSAP for slide transitions when available; it remains navigable without GSAP and uses instant transitions when reduced motion is preferred.
 * **Modular Architecture:** Core logic is split into distinct ES6 modules for themes, navigation, scroll animations, the TV canvas, services, and the hero carousel.
 * **Async Loader:** A multi-stage loading screen with 3D logo/text reveals and a typewriter effect. It is an ES6 Module (`export function initLoader`) imported by `main.js`, uses `async/await`, and skips the full animation when reduced motion is preferred.
@@ -24,11 +24,21 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 ├── css/
 │   ├── base.css          # Tokens, reset, typography, utilities, reveal, theme transition
 │   ├── home.css          # Nav, hero, highlight, about, retro-tv, services, contact, footer
+│   ├── components/
+│   │   ├── navigation.css
+│   │   ├── hero.css
+│   │   ├── retro-tv.css
+│   │   ├── services.css
+│   │   └── contact.css
+│   ├── pages/
+│   │   └── home-responsive.css
 │   ├── loader.css        # Loader screen specific styles
 │   └── 404.css           # 404 page specific styles
 ├── js/
 │   ├── main.js           # Entry point (imports loader and orchestrates initialization)
 │   ├── loader.js         # Loader sequence (ES6 Module, Async/Await, reduced-motion aware)
+│   ├── data/
+│   │   └── channels.js         # Retro TV channel names and sources
 │   └── modules/
 │       ├── theme.js            # Theme toggle logic (+ dynamic aria-label)
 │       ├── navigation.js       # Sticky nav and burger menu
@@ -36,6 +46,8 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 │       ├── progressiveText.js  # Scroll-driven character highlight
 │       ├── scrollAnimations.js # Orchestrates reveal + progressiveText
 │       ├── retroTv.js          # Video-channel Retro TV class (keyboard accessible)
+│       ├── channelNavigation.js # Circular channel navigation helper
+│       ├── scrollCoordinator.js # Shared throttled scroll callback coordinator
 │       ├── services.js         # GSAP Altrum card logic
 │       └── heroCarousel.js     # Hero text carousel (reduced-motion + a11y + visibility pause)
 ├── assets/
@@ -52,7 +64,7 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 │   │   ├── bear-cave.mp4
 │   │   ├── campervan.mp4
 │   │   ├── capybara-note.mp4
-│   │   ├── colorful-ocean.mp4
+│   │   ├── air-dj.mp4
 │   │   ├── foam.mp4
 │   │   ├── mirror-monkey.mp4
 │   │   ├── musical-resonance.mp4
@@ -61,6 +73,7 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 │   │   ├── shopping-bull.mp4
 │   │   ├── soccer-leopard.mp4
 │   │   └── space.mp4
+│   │   └── water-cooking.mp4
 │   └── favicon.svg       # Logo and site icon
 └── readme.md
 ```

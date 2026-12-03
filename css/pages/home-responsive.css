@@ -1,0 +1,113 @@
+/* ================= RESPONSIVE ================= */
+@media (max-width: 1024px) {
+  .hero__grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .hero__copy { max-width: 100%; }
+  .hero__art {
+    width: 100%; max-width: 520px; margin: 0 auto;
+    aspect-ratio: 4/4.5; border-radius: var(--r-md);
+  }
+  .altrum-card {
+    grid-template-columns: 1fr; min-height: auto;
+    width: 100% !important; max-width: 100% !important;
+  }
+  .altrum-img-container { height: 300px; }
+  .services {
+    padding-block: 60px;
+  }
+  
+  .about__grid {
+    grid-template-columns: 1fr;
+    gap: 40px;
+  }
+  .about__copy {
+    text-align: left;
+    max-width: 100%;
+    margin: 0;
+  }
+  .about__copy .body-lg {
+    max-width: 100%;
+    margin-inline: 0;
+  }
+  .about__art {
+    margin-top: 10px;
+  }
+
+  .contact-v4__grid { 
+    grid-template-columns: 1fr; 
+    align-items: flex-start; 
+    gap: 32px; 
+  }
+  .contact-v4__info {
+    padding-bottom: 0;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .custom-nav {
+    padding: 12px 16px;
+  }
+
+  .custom-nav.is-stuck {
+    padding-block: 8px;
+  }
+
+  .custom-nav__container {
+    max-width: 320px;
+    padding: 8px 14px;
+    border-radius: 14px;
+  }
+
+  .custom-nav__container.dropdown-open {
+    border-radius: 14px 14px 0 0;
+  }
+
+  .nav-dropdown {
+    border-radius: 0 0 14px 14px;
+  }
+
+  .custom-nav .theme-toggle {
+    margin-right: 4px;
+  }
+
+  .hero { padding-top: 120px; }
+  .hero__title { font-size: clamp(2rem, 7vw, 2.6rem); line-height: 1.05; text-align: center; }
+  .hero__title-text { display: block; margin-bottom: 16px; }
+  .hero__selector { justify-content: center; margin-top: 0; margin-bottom: 16px; }
+  .hero__sub { margin-top: 0; font-size: 0.95rem; text-align: center; padding-inline: 10px; }
+
+  .hero__dot { position: relative; }
+  .hero__dot::before {
+    content: '';
+    position: absolute;
+    inset: -8px;
+    border-radius: 50%;
+  }
+
+  .altrum-footer { flex-direction: column; gap: 16px; align-items: flex-start; }
+  .altrum-dots { align-self: center; }
+  .dot-btn { position: relative; }
+  .dot-btn::before { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
+  
+  .highlight-section { 
+    padding-block: 60px; 
+    min-height: auto;
+  }
+  .highlight-text { font-size: clamp(1.8rem, 6vw, 2.5rem); }
+  
+  .altrum-header { font-size: 1.25rem; }
+  .altrum-title { line-height: 1.06; margin-bottom: 0.85rem; }
+  .altrum-desc { font-size: 0.95rem; line-height: 1.55; }
+  
+  .altrum-counter { bottom: 16px; left: 16px; padding: 6px 12px; gap: 6px; }
+  .altrum-counter .line-sep { width: 12px; }
+}
+
+@media (max-width: 480px) {
+  .custom-nav__container { padding: 10px 14px; }
+  .altrum-img-container { height: 240px; }
+  .altrum-content { padding: 1.5rem; }
+}

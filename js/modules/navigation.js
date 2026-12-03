@@ -1,3 +1,5 @@
+import { subscribeToScroll } from './scrollCoordinator.js';
+
 export function initNavigation() {
   const nav = document.getElementById('nav');
   const navBurger = document.getElementById('navBurger');
@@ -8,8 +10,7 @@ export function initNavigation() {
 
   if (nav) {
     const onScroll = () => nav.classList.toggle('is-stuck', window.scrollY > 16);
-    onScroll();
-    window.addEventListener('scroll', onScroll, { passive: true });
+    subscribeToScroll(onScroll);
   }
 
   if (navBurger && nav) {
