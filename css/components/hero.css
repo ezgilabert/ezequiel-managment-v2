@@ -1,5 +1,5 @@
 .hero{padding-top:clamp(160px, 20vh, 210px);padding-bottom:clamp(60px, 8vw, 100px)}
-.hero__grid{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(40px, 6vw, 90px);align-items:center;}
+.hero__grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px, 3vw, 48px);align-items:center;}
 .hero__copy{max-width:640px}
 .hero__title{margin-top:26px}
 .hero__sub{margin-top:30px;max-width:48ch;font-size:clamp(1.02rem, 1.35vw, 1.16rem);line-height:1.6;color:var(--muted);}
@@ -25,7 +25,7 @@
 .hero__dot:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
 .hero__art{
-  position:relative;isolation:isolate;display:grid;place-items:center;width:min(100%, 520px);justify-self:center;aspect-ratio:9/10;overflow:visible;
+  position:relative;isolation:isolate;display:grid;place-items:center;width:min(100%, 520px);justify-self:start;aspect-ratio:9/10;overflow:visible;
   background:transparent;border:0;border-radius:0;box-shadow:none;
 }
 .hero__art::before{

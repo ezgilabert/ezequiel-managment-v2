@@ -1,4 +1,4 @@
-const MIN_INTERFERENCE_DURATION_MS = 650;
+const INTERFERENCE_START_DELAY_MS = 200;
 
 export class RetroTvAudio {
   constructor(video, { soundToggleEl, volumeControlEl, balanceControlEl, reduce }) {
@@ -15,8 +15,7 @@ export class RetroTvAudio {
     this.interferenceSource = null;
     this.interferenceGain = null;
     this.interferenceLevel = 0;
-    this.interferenceStartedAt = 0;
-    this.interferenceStopTimer = 0;
+    this.interferenceStartTimer = 0;
     this.balance = 50;
     this.audioContext = null;
     this.mediaSource = null;
@@ -185,30 +184,24 @@ export class RetroTvAudio {
     const wasLoading = this.isLoading;
     this.isLoading = Boolean(loading);
 
-    if (this.isLoading) {
-      if (!wasLoading) this.interferenceStartedAt = performance.now();
-      if (this.interferenceStopTimer) {
-        clearTimeout(this.interferenceStopTimer);
-        this.interferenceStopTimer = 0;
-      }
-    } else if (wasLoading && this.canPlayInterference()) {
-      const remaining = this.interferenceStartedAt +
-        MIN_INTERFERENCE_DURATION_MS -
-        performance.now();
-      if (remaining > 0) {
-        this.interferenceStopTimer = setTimeout(() => {
-          this.interferenceStopTimer = 0;
-          this.setLoadingNoise(false);
-        }, remaining);
-      }
-    } else if (this.interferenceStopTimer && !this.canPlayInterference()) {
-      clearTimeout(this.interferenceStopTimer);
-      this.interferenceStopTimer = 0;
+    if (this.isLoading && !wasLoading) {
+      this.interferenceStartTimer = setTimeout(() => {
+        this.interferenceStartTimer = 0;
+        this.updateInterferenceLevel();
+      }, INTERFERENCE_START_DELAY_MS);
+    } else if (!this.isLoading && this.interferenceStartTimer) {
+      clearTimeout(this.interferenceStartTimer);
+      this.interferenceStartTimer = 0;
     }
 
+    this.updateInterferenceLevel();
+  }
+
+  updateInterferenceLevel() {
     if (!this.interferenceGain || !this.audioContext) return;
 
-    const audible = (this.isLoading || this.interferenceStopTimer) &&
+    const audible = this.isLoading &&
+      !this.interferenceStartTimer &&
       this.canPlayInterference();
     const level = audible ? this.video.volume * 0.22 : 0;
     if (Math.abs(level - this.interferenceLevel) < 0.001) return;

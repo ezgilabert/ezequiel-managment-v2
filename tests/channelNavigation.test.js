@@ -75,22 +75,22 @@ loadingTv.audio.interferenceGain = {
 };
 loadingTv.audio.audioContext = { state: 'running', currentTime: 0 };
 loadingTv.audio.isTvVisible = true;
-loadingTv.audio.setLoadingNoise(true);
-assert.equal(interferenceLevel, 0.11);
-let stopNoise;
 const originalSetTimeout = globalThis.setTimeout;
 const originalClearTimeout = globalThis.clearTimeout;
+let startNoise;
 globalThis.setTimeout = (callback, delay) => {
   assert.ok(delay > 0);
-  stopNoise = callback;
+  startNoise = callback;
   return 1;
 };
 globalThis.clearTimeout = () => {};
 try {
-  loadingTv.audio.setLoadingNoise(false);
+  loadingTv.audio.setLoadingNoise(true);
+  assert.equal(interferenceLevel, 0);
+  assert.equal(typeof startNoise, 'function');
+  startNoise();
   assert.equal(interferenceLevel, 0.11);
-  assert.equal(typeof stopNoise, 'function');
-  stopNoise();
+  loadingTv.audio.setLoadingNoise(false);
   assert.equal(interferenceLevel, 0);
 } finally {
   globalThis.setTimeout = originalSetTimeout;

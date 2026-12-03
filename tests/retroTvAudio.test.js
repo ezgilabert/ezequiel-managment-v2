@@ -1,0 +1,259 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { RetroTv } from '../js/modules/retroTv.js';
+import { RetroTvAudio } from '../js/modules/retroTvAudio.js';
+
+function makeAudio({ volume = 0.5, muted = false, contextState = 'running' } = {}) {
+  const soundAttributes = new Map();
+  const volumeControl = {
+    value: '',
+    disabled: false,
+    setAttribute: (name, value) => soundAttributes.set(name, value)
+  };
+  const balanceControl = {
+    value: '',
+    disabled: false,
+    setAttribute: (name, value) => soundAttributes.set(name, value)
+  };
+  const audio = Object.create(RetroTvAudio.prototype);
+  Object.assign(audio, {
+    video: { volume, muted, error: null },
+    soundToggleEl: { setAttribute: (name, value) => soundAttributes.set(name, value) },
+    volumeControlEl: volumeControl,
+    balanceControlEl: balanceControl,
+    reduce: false,
+    soundEnabled: !muted,
+    audioUnlocked: !muted,
+    isLoading: false,
+    isTvVisible: true,
+    interferenceGain: null,
+    interferenceLevel: 0,
+    interferenceStartedAt: 0,
+    interferenceStopTimer: 0,
+    audioContext: { state: contextState, currentTime: 0 },
+    stereoPanner: { pan: { value: 0 } },
+    balance: 50
+  });
+  return { audio, soundAttributes, volumeControl, balanceControl };
+}
+
+function attachGain(audio, onTarget) {
+  audio.interferenceGain = {
+    gain: {
+      cancelScheduledValues() {},
+      setTargetAtTime: onTarget
+    }
+  };
+}
+
+test('interference stays silent when sound is unavailable or the TV is hidden', () => {
+  const cases = [
+    ['muted', audio => { audio.video.muted = true; }],
+    ['disabled', audio => { audio.soundEnabled = false; }],
+    ['locked', audio => { audio.audioUnlocked = false; }],
+    ['zero volume', audio => { audio.video.volume = 0; }],
+    ['hidden TV', audio => { audio.isTvVisible = false; }],
+    ['suspended context', audio => { audio.audioContext.state = 'suspended'; }]
+  ];
+
+  for (const [label, configure] of cases) {
+    const { audio } = makeAudio();
+    let level = 0.11;
+    audio.interferenceLevel = level;
+    attachGain(audio, value => { level = value; });
+    configure(audio);
+    audio.setLoadingNoise(true);
+    assert.equal(level, 0, `${label} should suppress interference`);
+  }
+});
+
+test('hiding the TV cancels pending interference startup', () => {
+  const { audio } = makeAudio();
+  let level = 0;
+  attachGain(audio, value => { level = value; });
+
+  const originalSetTimeout = globalThis.setTimeout;
+  const originalClearTimeout = globalThis.clearTimeout;
+  let startNoise;
+  let clearedTimer;
+  globalThis.setTimeout = (callback, delay) => {
+    assert.ok(delay > 0);
+    startNoise = callback;
+    return 17;
+  };
+  globalThis.clearTimeout = timer => {
+    clearedTimer = timer;
+  };
+
+  try {
+    audio.setLoadingNoise(true);
+    assert.equal(level, 0);
+    audio.setTvVisible(false);
+    assert.equal(clearedTimer, 17);
+    assert.equal(audio.interferenceStartTimer, 0);
+    assert.equal(level, 0);
+    assert.equal(typeof startNoise, 'function');
+  } finally {
+    globalThis.setTimeout = originalSetTimeout;
+    globalThis.clearTimeout = originalClearTimeout;
+  }
+});
+
+test('short loads stay silent, while sustained loads play interference only until ready', () => {
+  const { audio } = makeAudio();
+  let level = 0;
+  attachGain(audio, value => { level = value; });
+
+  const originalSetTimeout = globalThis.setTimeout;
+  const originalClearTimeout = globalThis.clearTimeout;
+  let startNoise;
+  let clearedTimer;
+  globalThis.setTimeout = callback => {
+    startNoise = callback;
+    return 23;
+  };
+  globalThis.clearTimeout = timer => {
+    clearedTimer = timer;
+  };
+
+  try {
+    audio.setLoadingNoise(true);
+    audio.setLoadingNoise(false);
+    assert.equal(clearedTimer, 23);
+    assert.equal(level, 0);
+
+    audio.setLoadingNoise(true);
+    startNoise();
+    assert.equal(level, 0.11);
+    audio.setLoadingNoise(false);
+    assert.equal(level, 0);
+  } finally {
+    globalThis.setTimeout = originalSetTimeout;
+    globalThis.clearTimeout = originalClearTimeout;
+  }
+});
+
+test('initializes the noise graph and routes video audio through stereo balance', async () => {
+  const originalWindow = globalThis.window;
+  const hadWindow = Object.hasOwn(globalThis, 'window');
+  const events = new Map();
+  const records = { noiseStarted: false, mediaSourceCount: 0 };
+  const destination = {};
+  const video = {
+    volume: 0.5,
+    muted: false,
+    error: null,
+    addEventListener: (name, listener) => events.set(name, listener)
+  };
+  const panner = {
+    pan: { value: 0 },
+    connect: target => { records.pannerDestination = target; }
+  };
+  const context = {
+    state: 'suspended',
+    sampleRate: 4,
+    currentTime: 0,
+    destination,
+    createBuffer(_channels, length) {
+      return { getChannelData: () => new Float32Array(length) };
+    },
+    createBufferSource() {
+      return {
+        connect: target => { records.noiseFilter = target; },
+        start: () => { records.noiseStarted = true; }
+      };
+    },
+    createBiquadFilter() {
+      return {
+        type: '',
+        frequency: { value: 0 },
+        Q: { value: 0 },
+        connect: target => { records.filterGain = target; }
+      };
+    },
+    createGain() {
+      return {
+        gain: {
+          value: 0,
+          cancelScheduledValues() {},
+          setTargetAtTime: value => { records.noiseLevel = value; }
+        },
+        connect: target => { records.noiseDestination = target; }
+      };
+    },
+    createStereoPanner: () => panner,
+    createMediaElementSource(sourceVideo) {
+      assert.equal(sourceVideo, video);
+      records.mediaSourceCount++;
+      return {
+        connect: target => { records.mediaPanner = target; }
+      };
+    },
+    resume() {
+      this.state = 'running';
+      return Promise.resolve();
+    }
+  };
+
+  globalThis.window = {
+    AudioContext: function AudioContext() { return context; },
+    webkitAudioContext: null
+  };
+
+  try {
+    const { volumeControl, balanceControl } = makeAudio();
+    const initializedAudio = new RetroTvAudio(video, {
+      soundToggleEl: { setAttribute() {} },
+      volumeControlEl: volumeControl,
+      balanceControlEl: balanceControl,
+      reduce: false
+    });
+
+    assert.equal(records.noiseStarted, true);
+    assert.deepEqual([...events.keys()].sort(), ['canplay', 'loadstart', 'playing', 'stalled', 'waiting']);
+    assert.equal(initializedAudio.ensureAudioRouting(), true);
+    assert.equal(initializedAudio.ensureAudioRouting(), true);
+    assert.equal(records.mediaSourceCount, 1);
+    assert.equal(records.mediaPanner, panner);
+
+    initializedAudio.setBalance(75);
+    assert.equal(panner.pan.value, 0.5);
+    const resumePending = initializedAudio.audioResumePending;
+    await resumePending;
+    assert.equal(context.state, 'running');
+    assert.equal(records.pannerDestination, destination);
+  } finally {
+    if (hadWindow) globalThis.window = originalWindow;
+    else delete globalThis.window;
+  }
+});
+
+test('does not retry muted autoplay for an error from a stale channel', () => {
+  const error = new Error('Autoplay is not allowed.');
+  error.name = 'NotAllowedError';
+  let playCalls = 0;
+  const video = {
+    muted: false,
+    getAttribute: () => 'new-channel.mp4',
+    play() {
+      playCalls++;
+      return Promise.resolve();
+    }
+  };
+  const tv = Object.create(RetroTv.prototype);
+  Object.assign(tv, {
+    video,
+    audio: {
+      soundEnabled: true,
+      audioUnlocked: true,
+      isLoading: true,
+      setLoadingNoise() {}
+    }
+  });
+
+  tv.handlePlayError({ src: 'old-channel.mp4' }, error);
+
+  assert.equal(playCalls, 0);
+  assert.equal(video.muted, false);
+  assert.equal(tv.audio.audioUnlocked, true);
+});
