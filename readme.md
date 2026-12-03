@@ -8,13 +8,13 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 * **Dark & Light Mode:** Seamless theme toggling with `localStorage` persistence and smooth CSS transitions across all elements.
 * **Dynamic Hero Carousel:** An automatic text carousel with a dot selector that changes the hero titles with smooth fade transitions. It respects `prefers-reduced-motion`, pauses auto-advance on hover/focus, and pauses when the browser tab is hidden (`visibilitychange`).
 * **Scroll Reveals & Progressive Text:** Native `IntersectionObserver` reveals and a scroll-driven character-by-character highlight. Both respect `prefers-reduced-motion`.
-* **Interactive Retro TV:** A photo-based TV (`assets/tv.png`, with a transparent background) with an HTML5 Canvas screen, fourteen looping video channels sourced from `assets/videos/`, working channel controls over the TV dials and an OSD (On-Screen Display). Playback pauses when the TV is out of the viewport. Video starts muted so autoplay can work; use the speaker button to enable sound after interacting with the page. Only clips that contain an audio track will produce sound. Reduced-motion preferences disable video playback and automatic channel changes.
+* **Interactive Retro TV:** A photo-based TV (`assets/tv.png`, with a transparent background) with an HTML5 Canvas screen, fourteen looping video channels sourced from `assets/videos/`, channel dials, independent volume and stereo-balance sliders, and an OSD (On-Screen Display). Playback pauses when the TV is out of the viewport. Sound is enabled by default; if the browser blocks audible autoplay, the video retries muted and sound unlocks on the first interaction with the TV. A synthesized interference effect plays while tuning, including a short minimum cue for fast loads. Only clips that contain an audio track will produce program audio. Reduced-motion preferences disable video playback and automatic channel changes.
 * **GSAP Service Card:** The Altrum-style services card uses GSAP for slide transitions when available; it remains navigable without GSAP and uses instant transitions when reduced motion is preferred.
-* **Modular Architecture:** Core logic is split into distinct ES6 modules for themes, navigation, scroll animations, the TV canvas, services, and the hero carousel.
+* **Modular Architecture:** Core logic is split into distinct ES6 modules for themes, navigation, scroll animations, the TV canvas and channel controls, TV audio, services, and the hero carousel.
 * **Async Loader:** A multi-stage loading screen with 3D logo/text reveals and a typewriter effect. It is an ES6 Module (`export function initLoader`) imported by `main.js`, uses `async/await`, and skips the full animation when reduced motion is preferred.
 * **Custom 404 Page:** A dedicated error page that reuses the site's design tokens (fonts, theme toggle, coral accent), featuring a pulsing lightning-bolt logo with coral glow and staggered fade-in content. It only loads `base.css`, `404.css` and the theme module.
 * **CSS Splitting:** The stylesheet is split into `base.css` (shared tokens, reset, typography, utilities) and page-specific files (`home.css`, `loader.css` and `404.css`). The 404 page does not load the heavy homepage styles.
-* **Accessibility:** Carousel dots use `aria-current`, theme toggle updates its `aria-label` dynamically, the retro TV canvas, channel dials, and sound button are keyboard-focusable with descriptive labels, and the loader is marked `aria-hidden`.
+* **Accessibility:** Carousel dots use `aria-current`, the theme and sound toggles update their labels dynamically, the retro TV canvas and dials are keyboard-accessible, and both volume sliders have descriptive labels. The loader is marked `aria-hidden`.
 
 ## Project Structure
 
@@ -27,6 +27,8 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 │   ├── components/
 │   │   ├── navigation.css
 │   │   ├── hero.css
+│   │   ├── highlight.css
+│   │   ├── about.css
 │   │   ├── retro-tv.css
 │   │   ├── services.css
 │   │   └── contact.css
@@ -35,21 +37,22 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 │   ├── loader.css        # Loader screen specific styles
 │   └── 404.css           # 404 page specific styles
 ├── js/
-│   ├── main.js           # Entry point (imports loader and orchestrates initialization)
-│   ├── loader.js         # Loader sequence (ES6 Module, Async/Await, reduced-motion aware)
+│   ├── main.js            # Entry point (imports loader and orchestrates initialization)
+│   ├── loader.js          # Loader sequence (ES6 Module, Async/Await, reduced-motion aware)
 │   ├── data/
-│   │   └── channels.js         # Retro TV channel names and sources
+│   │   └── channels.js          # Retro TV channel names and sources
 │   └── modules/
-│       ├── theme.js            # Theme toggle logic (+ dynamic aria-label)
-│       ├── navigation.js       # Sticky nav and burger menu
-│       ├── reveal.js           # Reveal on scroll
-│       ├── progressiveText.js  # Scroll-driven character highlight
-│       ├── scrollAnimations.js # Orchestrates reveal + progressiveText
-│       ├── retroTv.js          # Video-channel Retro TV class (keyboard accessible)
+│       ├── theme.js             # Theme toggle logic (+ dynamic aria-label)
+│       ├── navigation.js        # Sticky nav and burger menu
+│       ├── reveal.js            # Reveal on scroll
+│       ├── progressiveText.js   # Scroll-driven character highlight
+│       ├── scrollAnimations.js  # Orchestrates reveal + progressiveText
+│       ├── retroTv.js           # Video-channel TV, canvas, and channel controls
+│       ├── retroTvAudio.js      # TV volume, balance, autoplay, and interference audio
 │       ├── channelNavigation.js # Circular channel navigation helper
 │       ├── scrollCoordinator.js # Shared throttled scroll callback coordinator
-│       ├── services.js         # GSAP Altrum card logic
-│       └── heroCarousel.js     # Hero text carousel (reduced-motion + a11y + visibility pause)
+│       ├── services.js          # GSAP Altrum card logic
+│       └── heroCarousel.js      # Hero text carousel (reduced-motion + a11y + visibility pause)
 ├── assets/
 │   ├── dog.jpg           # Hero image
 │   ├── tv.png            # Photo-based retro TV with transparent background
@@ -84,6 +87,7 @@ Welcome to the repository for my personal portfolio and landing page. This proje
 * **Vanilla JavaScript (ES6+ Modules)**
 * **GSAP** (via CDN for the services card transitions)
 * **HTML5 Canvas API** (for the interactive retro TV)
+* **Web Audio API** (for stereo balance and synthesized tuning interference)
 
 ## Architecture & Performance Notes
 
@@ -114,6 +118,10 @@ Welcome to the repository for my personal portfolio and landing page. This proje
    * **VS Code (Recommended):** Install the Live Server extension, right-click on `index.html`, and select "Open with Live Server".
    * **Python:** Run `python -m http.server 8000` in your terminal and open `http://localhost:8000`.
    * **Node.js:** Run `npx serve` in your terminal and open the provided local URL.
+
+## Tests
+
+Run `npm test` to check channel navigation and the retro TV's volume, balance, autoplay fallback, and loading-interference behavior.
 
 ## Customization Notes
 
