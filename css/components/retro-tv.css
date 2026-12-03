@@ -1,4 +1,4 @@
-.retro-tv{position:relative;z-index:2;width:min(100%, 500px);margin:0 auto;overflow:hidden;}
+.retro-tv{position:relative;z-index:2;width:min(100%, 500px);margin:0 auto;overflow:visible;}
 .retro-tv__image{position:relative;width:140%;margin-left:0;transform:translateX(-14.2857%);line-height:0;}
 .retro-tv__image>img{display:block;width:100%;height:auto;}
 .retro-tv__screen{position:absolute;left:25.2%;top:28.2%;width:41.1%;height:52.2%;overflow:hidden;border-radius:8% / 10%;background:#000;box-shadow:inset 0 0 24px rgba(0,0,0,.35);}
@@ -23,3 +23,37 @@
 .retro-tv__channel-control:active{box-shadow:0 1px 2px rgba(0,0,0,.65), inset 0 2px 4px rgba(0,0,0,.7);}
 .retro-tv__channel-control:active::before{filter:brightness(.82);}
 .retro-tv__channel-control:focus-visible{outline:2px solid var(--coral);outline-offset:2px;}
+.retro-tv__ambient{position:absolute;z-index:1;left:-2%;top:-10%;width:104%;height:110%;pointer-events:none;transform:rotate(-4deg);}
+.retro-tv__halo{position:absolute;left:2%;top:7%;width:96%;height:86%;border:1.5px solid rgba(181,156,125,.22);border-radius:48% 52% 43% 57% / 54% 43% 57% 46%;background:radial-gradient(ellipse at 50% 50%, rgba(231,222,207,.92) 0 52%, rgba(231,222,207,.82) 62%, rgba(255,221,207,.30) 74%, rgba(255,90,54,.04) 79%, transparent 80%);filter:saturate(1.05);animation:retro-halo-breathe 5.5s ease-in-out infinite;box-shadow:0 22px 50px rgba(131,105,78,.13);}
+.retro-tv__halo::before,.retro-tv__halo::after{content:"";position:absolute;border-radius:50%;pointer-events:none;}
+.retro-tv__halo::before{left:-2.5%;top:14%;width:105%;height:72%;border-top:1.5px solid rgba(95,131,166,.14);border-right:1.5px solid transparent;transform:rotate(7deg);animation:retro-ring-turn 12s linear infinite;}
+.retro-tv__halo::after{right:11%;top:-5%;width:7px;height:7px;border:0;background:#aeb9c4;box-shadow:-48px 18px 0 -2px rgba(174,185,196,.7),-74px 52px 0 -3px rgba(255,90,54,.7);animation:retro-orbit-float 5.2s ease-in-out infinite;}
+.retro-tv__spark{position:absolute;width:15px;height:15px;filter:drop-shadow(0 3px 6px rgba(12,12,13,.12));animation:retro-spark-pulse 3.2s ease-in-out infinite;}
+.retro-tv__spark::before,.retro-tv__spark::after{content:"";position:absolute;left:50%;top:50%;border-radius:999px;background:currentColor;transform:translate(-50%,-50%);}
+.retro-tv__spark::before{width:100%;height:22%;}
+.retro-tv__spark::after{width:22%;height:100%;}
+.retro-tv__spark--coral{right:-1%;bottom:12%;color:var(--coral);}
+.retro-tv__spark--blue{left:-2%;top:29%;width:10px;height:10px;color:#4a7bb2;animation-delay:-1.4s;}
+.retro-tv__note{position:absolute;width:38px;height:13px;border-radius:3px;background:rgba(255,90,54,.42);box-shadow:0 7px 16px rgba(255,90,54,.12);animation:retro-note-float 4.8s ease-in-out infinite;}
+.retro-tv__note::after{content:"";position:absolute;left:82%;top:-5px;width:6px;height:5px;border-radius:50%;background:inherit;}
+.retro-tv__note--one{left:-3%;top:-1%;transform:rotate(9deg);}
+.retro-tv__note--two{right:-2%;top:9%;width:31px;height:10px;transform:rotate(-28deg);opacity:.35;animation-delay:-2.3s;}
+.retro-tv__orbit-dot{position:absolute;width:8px;height:8px;border-radius:50%;background:#aeb9c4;box-shadow:0 3px 8px rgba(12,12,13,.12);animation:retro-orbit-float 5.2s ease-in-out infinite;}
+.retro-tv__orbit-dot--one{left:10%;top:-2%;animation-delay:-.7s;}
+.retro-tv__orbit-dot--two{right:8%;top:7%;animation-delay:-2.8s;}
+.retro-tv__image{z-index:2;animation:retro-tv-settle 7s ease-in-out infinite;}
+.retro-tv__screen::before{content:"";position:absolute;z-index:4;left:-20%;top:-30%;width:35%;height:160%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.13),transparent);transform:skewX(-18deg);pointer-events:none;animation:retro-screen-sweep 7s ease-in-out infinite;}
+.retro-tv__screen::after{content:"";position:absolute;z-index:5;left:0;right:0;top:-12%;height:8%;background:linear-gradient(180deg,transparent,rgba(178,218,255,.10),transparent);pointer-events:none;animation:retro-screen-roll 5.8s linear infinite;}
+html[data-theme="dark"] .retro-tv__halo{border-color:rgba(255,169,141,.22);background:radial-gradient(ellipse at 50% 50%, rgba(116,91,78,.54) 0 52%, rgba(116,91,78,.42) 62%, rgba(255,90,54,.12) 76%, transparent 80%);box-shadow:0 22px 50px rgba(0,0,0,.24);}
+html[data-theme="dark"] .retro-tv__note{background:rgba(255,133,106,.28);}
+@keyframes retro-halo-breathe{0%,100%{transform:scale(.96);opacity:.72}50%{transform:scale(1.035);opacity:1}}
+@keyframes retro-spark-pulse{0%,100%{transform:rotate(0deg) scale(.82);opacity:.55}50%{transform:rotate(18deg) scale(1.12);opacity:1}}
+@keyframes retro-note-float{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes retro-orbit-float{0%,100%{transform:translate(0,0) scale(.9)}50%{transform:translate(5px,-7px) scale(1.12)}}
+@keyframes retro-tv-settle{0%,100%{transform:translateX(-14.2857%) translateY(0)}50%{transform:translateX(-14.2857%) translateY(-2px)}}
+@keyframes retro-ring-turn{from{transform:rotate(7deg)}to{transform:rotate(367deg)}}
+@keyframes retro-screen-sweep{0%,18%{left:-45%;opacity:0}28%{opacity:.9}58%,100%{left:115%;opacity:0}}
+@keyframes retro-screen-roll{from{transform:translateY(-20%)}to{transform:translateY(1400%)}}
+@media (prefers-reduced-motion:reduce){
+  .retro-tv__halo,.retro-tv__halo::before,.retro-tv__halo::after,.retro-tv__spark,.retro-tv__note,.retro-tv__orbit-dot,.retro-tv__image,.retro-tv__screen::before,.retro-tv__screen::after{animation:none;}
+}
