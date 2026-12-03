@@ -49,8 +49,9 @@ export class RetroTv {
       { name: 'BEAR CAVE', src: 'assets/videos/bear-cave.mp4' },
       { name: 'BASKETBALL TRAIN', src: 'assets/videos/basketball-train.mp4' },
       { name: 'CAPYBARA NOTE', src: 'assets/videos/capybara-note.mp4' },
-      { name: 'COLORFUL OCEAN', src: 'assets/videos/colorful-ocean.mp4' },
-      { name: 'MUSICAL RESONANCE', src: 'assets/videos/musical-resonance.mp4' }
+      { name: 'MUSICAL RESONANCE', src: 'assets/videos/musical-resonance.mp4' },
+      { name: 'AIR DJ', src: 'assets/videos/air-dj.mp4' },
+      { name: 'WATER COOKING', src: 'assets/videos/water-cooking.mp4' }
     ];
     this.video.addEventListener('error', () => {
       console.error(`No se pudo cargar el video del canal ${this.channels[this.current].name}.`, this.video.error);
