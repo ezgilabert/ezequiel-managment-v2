@@ -11,9 +11,9 @@
   border-bottom: 1px solid var(--line);
 }
 .highlight-text {
-  font-size: clamp(2rem, 4.5vw, 4.2rem);
+  font-size: clamp(2rem, 3.8vw, 3.6rem);
   font-weight: 600; line-height: 1.15; letter-spacing: -0.03em;
-  max-width: 900px; margin: 0 auto; color: var(--ink);
+  max-width: 1200px; margin: 0 auto; color: var(--ink);
 }
 .highlight-word { display: inline-block; margin-right: 0.25em; }
 .highlight-word:last-child { margin-right: 0; }

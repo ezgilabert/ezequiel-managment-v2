@@ -96,7 +96,7 @@
     padding-block: 60px; 
     min-height: auto;
   }
-  .highlight-text { font-size: clamp(1.8rem, 6vw, 2.5rem); }
+  .highlight-text { font-size: clamp(1.5rem, 5vw, 2rem); }
   
   .altrum-header { font-size: 1.25rem; }
   .altrum-title { line-height: 1.06; margin-bottom: 0.85rem; }
@@ -191,17 +191,12 @@
   .altrum-dots { gap: 12px; }
   .dot-btn { width: 15px; height: 15px; }
 
-  .contact-v4 { padding-block: clamp(120px, 10vw, 225px); }
+  .contact-v4 { padding-block: clamp(40px, 3vw, 60px); }
   .contact-v4__grid {
     gap: clamp(60px, 6vw, 150px);
-    padding-top: 90px;
   }
   .contact-v4__info { max-width: 720px; }
-  .contact-v4__info p { margin-bottom: 60px; }
-  .contact-v4__socials { gap: 30px 48px; }
-  .contact-v4__location { gap: 12px; }
-  .contact-v4__location svg,
-  .contact-v4__socials a svg { width: 27px; height: 27px; }
+  .contact-v4__info p { margin-bottom: 40px; }
   .footer { padding: 45px 0; }
   .footer__inner { gap: 21px; }
 }
