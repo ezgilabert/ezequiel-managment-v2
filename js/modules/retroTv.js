@@ -94,7 +94,7 @@ export class RetroTv {
 
   updateOSD() {
     const n = String(this.current + 1).padStart(2, '0');
-    if (this.osdEl) this.osdEl.innerHTML = `CH ${n} <small>${this.channels[this.current].name}</small>`;
+    if (this.osdEl) this.osdEl.innerHTML = `CH ${n} <small>TV INTERDIMENSIONAL</small>`;
   }
 
   loadCurrentVideo() {

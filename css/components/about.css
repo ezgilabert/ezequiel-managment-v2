@@ -26,6 +26,29 @@
   margin-top: 18px;
 }
 
+.about__copy strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.about__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 24px;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.about__link span {
+  color: var(--coral);
+  transition: transform .3s var(--ease);
+}
+
+.about__link:hover span {
+  transform: translateX(4px);
+}
+
 .about__art{
   width: 100%;
   display: flex;
