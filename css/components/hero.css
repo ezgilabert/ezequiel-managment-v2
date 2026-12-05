@@ -75,7 +75,8 @@
   letter-spacing:.22em;white-space:nowrap;
 }
 .hero__photo-caption i{color:var(--ink-soft);font-style:normal;padding-inline:3px;}
-.hero__photo-coordinates{justify-self:end;color:var(--ink-soft);letter-spacing:.08em;}
+.hero__photo-coordinates{position:relative;z-index:4;justify-self:end;color:var(--ink-soft);letter-spacing:.08em;transition:color .25s var(--ease);}
+.hero__photo-coordinates:hover,.hero__photo-coordinates:focus-visible{color:var(--coral);text-decoration:underline;text-decoration-color:currentColor;text-underline-offset:3px;}
 html[data-theme="dark"] .hero__art::before{
   background:radial-gradient(ellipse at 50% 50%,rgba(255,102,57,.32) 0%,rgba(255,89,50,.2) 48%,rgba(255,93,55,.07) 72%,transparent 100%);
 }
