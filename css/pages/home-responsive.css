@@ -48,11 +48,7 @@
 
 @media (max-width: 768px) {
   .custom-nav {
-    left: 50%;
-    right: auto;
-    width: 100%;
     padding: 12px 16px;
-    transform: translateX(-50%);
   }
 
   .custom-nav.is-stuck {
