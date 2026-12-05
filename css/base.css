@@ -91,7 +91,9 @@ h1,h2,h3,h4,p{margin:0}
 
 /* ================= THEME TOGGLE (shared visual) ================= */
 .theme-toggle {
-  padding: 4px;
+  width: 32px;
+  height: 32px;
+  padding: 5px;
   display: flex;
   align-items: center;
   justify-content: center;

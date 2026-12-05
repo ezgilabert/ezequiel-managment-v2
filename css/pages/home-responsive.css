@@ -48,7 +48,11 @@
 
 @media (max-width: 768px) {
   .custom-nav {
+    left: 50%;
+    right: auto;
+    width: 100%;
     padding: 12px 16px;
+    transform: translateX(-50%);
   }
 
   .custom-nav.is-stuck {
@@ -133,6 +137,16 @@
     border-radius: 24px;
   }
   .custom-nav__container.dropdown-open { border-radius: 24px 24px 0 0; }
+  .custom-nav__icon,
+  .custom-nav .theme-toggle {
+    width: 42px;
+    height: 42px;
+  }
+  .custom-nav__icon svg,
+  .custom-nav .theme-toggle svg {
+    width: 28px;
+    height: 28px;
+  }
   .custom-nav__logo-img {
     width: 33px !important;
     height: 33px !important;
