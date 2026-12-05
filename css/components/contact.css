@@ -8,8 +8,8 @@
 }
 
 .contact-v4__heading h2 {
-  font-size: clamp(3rem, 5.5vw, 5.5rem);
-  line-height: 0.95; 
+  font-size: clamp(2.8rem, 4.5vw, 4.5rem);
+  line-height: 0.98;
   margin-bottom: 0;
   letter-spacing: -0.04em; 
   color: var(--ink);
